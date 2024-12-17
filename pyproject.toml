@@ -5,11 +5,10 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "bayesflow>=1.1.4",
+    "bayesflow>=1.1.6",
 ]
 
 [tool.uv]
 dev-dependencies = [
     "ipython>=8.30.0",
-    "jupyterlab>=4.3.3",
 ]
