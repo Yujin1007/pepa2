@@ -46,7 +46,7 @@ def get_amortizer(
     return amortizer
 
 
-def get_trainer(rng=np.random.default_rng()):
+def get_trainer(rng=np.random.default_rng(), **kwargs):
     generative_model = get_generative_model(rng=rng)
     amortizer = get_amortizer(rng=rng)
 
@@ -54,6 +54,7 @@ def get_trainer(rng=np.random.default_rng()):
         amortizer=amortizer,
         generative_model=generative_model,
         configurator=configurator,
+        **kwargs,
     )
 
     return trainer
