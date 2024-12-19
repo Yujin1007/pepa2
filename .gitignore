@@ -168,3 +168,4 @@ cython_debug/
 #.idea/
 
 experiments/normal_dim_2/notebooks/self-consistency-abi/
+checkpoints/
