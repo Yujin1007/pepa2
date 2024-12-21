@@ -1,0 +1,14 @@
+[project]
+name = "self-consistency-real"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "bayesflow>=1.1.6",
+]
+
+[tool.uv]
+dev-dependencies = [
+    "ipython>=8.30.0",
+]
