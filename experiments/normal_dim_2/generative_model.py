@@ -1,11 +1,19 @@
+from __future__ import annotations
+
 import numpy as np
 import tensorflow_probability as tfp
 from bayesflow.simulation import GenerativeModel
 
 
-def get_generative_model(rng=np.random.default_rng()):
-    prior = PriorWithLogProb(rng=rng)
-    simulator = SimulatorWithLogProb(rng=rng)
+def get_generative_model(
+    prior: PriorWithLogProb | None = None,
+    simulator: SimulatorWithLogProb | None = None,
+    rng=np.random.default_rng(),
+):
+    if prior is None:
+        prior = PriorWithLogProb(rng=rng)
+    if simulator is None:
+        simulator = SimulatorWithLogProb(rng=rng)
 
     model = GenerativeModel(
         prior=prior,
