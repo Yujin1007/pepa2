@@ -18,12 +18,13 @@ def get_generative_model(rng=np.random.default_rng()):
 
 
 class SimulatorWithLogProb:
-    def __init__(self, rng=np.random.default_rng()):
+    def __init__(self, scale=1, rng=np.random.default_rng()):
+        self.scale = scale
         self.rng = rng
 
     def __call__(self, theta):
-        y1 = self.rng.normal(loc=theta[0], scale=1)
-        y2 = self.rng.normal(loc=theta[1], scale=1)
+        y1 = self.rng.normal(loc=theta[0], scale=self.scale)
+        y2 = self.rng.normal(loc=theta[1], scale=self.scale)
 
         x = np.array([y1, y2])
 
@@ -31,7 +32,7 @@ class SimulatorWithLogProb:
 
     def log_prob(self, theta, x):
         dist = tfp.distributions.Independent(
-            tfp.distributions.Normal(loc=theta, scale=[1, 1]),
+            tfp.distributions.Normal(loc=theta, scale=[self.scale, self.scale]),
             reinterpreted_batch_ndims=1,
         )
 
@@ -39,12 +40,14 @@ class SimulatorWithLogProb:
 
 
 class PriorWithLogProb:
-    def __init__(self, rng=np.random.default_rng()):
+    def __init__(self, loc=0, scale=1, rng=np.random.default_rng()):
+        self.loc = loc
+        self.scale = scale
         self.rng = rng
 
     def __call__(self):
-        y1 = self.rng.normal(loc=0, scale=1)
-        y2 = self.rng.normal(loc=0, scale=1)
+        y1 = self.rng.normal(loc=self.loc, scale=self.scale)
+        y2 = self.rng.normal(loc=self.loc, scale=self.scale)
 
         theta = np.array([y1, y2])
 
@@ -52,7 +55,9 @@ class PriorWithLogProb:
 
     def log_prob(self, theta):
         dist = tfp.distributions.Independent(
-            tfp.distributions.Normal(loc=[0, 0], scale=[1, 1]),
+            tfp.distributions.Normal(
+                loc=[self.loc, self.loc], scale=[self.scale, self.scale]
+            ),
             reinterpreted_batch_ndims=1,
         )
 
