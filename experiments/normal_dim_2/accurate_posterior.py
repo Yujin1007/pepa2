@@ -2,8 +2,7 @@ from pathlib import Path
 import numpy as np
 from cmdstanpy import CmdStanModel
 import logging
-
-logging.getLogger("cmdstanpy").setLevel(logging.CRITICAL)
+import tempfile
 
 
 def analytical_posterior(
@@ -35,7 +34,7 @@ def stan_posterior(
     if y_std is None:
         y_std = np.full(len(y), 1.0)
 
-    path = str(Path(__file__).parents[0] / "normal_dim_2.stan")
+    path = str(Path(__file__).parents[0] / "stan" / "normal_dim_2.stan")
 
     data = {
         "N": 1,
