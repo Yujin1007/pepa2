@@ -169,3 +169,4 @@ cython_debug/
 
 experiments/normal_dim_2/notebooks/self-consistency-abi/
 checkpoints/
+stan/
