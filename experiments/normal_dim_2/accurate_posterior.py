@@ -1,6 +1,9 @@
 from pathlib import Path
 import numpy as np
 from cmdstanpy import CmdStanModel
+import logging
+
+logging.getLogger("cmdstanpy").setLevel(logging.CRITICAL)
 
 
 def analytical_posterior(
@@ -27,7 +30,7 @@ def stan_posterior(
     y: list | np.ndarray,
     prior_mean: list | np.ndarray,
     prior_std: list | np.ndarray,
-    y_std=None | list | np.ndarray,
+    y_std=None,
 ):
     if y_std is None:
         y_std = np.full(len(y), 1.0)
@@ -43,8 +46,15 @@ def stan_posterior(
         "y_std": np.array(y_std),
     }
 
-    model = CmdStanModel(stan_file=path)
-    fit = model.sample(data)
+    logger = logging.getLogger("cmdstanpy")
+    level = logger.level
+
+    try:
+        logger.setLevel(logging.CRITICAL)
+        model = CmdStanModel(stan_file=path)
+        fit = model.sample(data, show_progress=False)
+    finally:
+        logger.setLevel(level)
 
     theta = fit.draws_pd("theta")
     post_mean = np.mean(np.array(theta), 0)
