@@ -2,7 +2,6 @@ from pathlib import Path
 import numpy as np
 from cmdstanpy import CmdStanModel
 import logging
-import tempfile
 
 
 def analytical_posterior(
