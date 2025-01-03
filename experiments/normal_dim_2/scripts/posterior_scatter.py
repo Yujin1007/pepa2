@@ -47,7 +47,7 @@ def posterior_scatter(rng=np.random.default_rng(), rerun=True):
         )
 
         axes[i] = reference_scatter_2(
-            ax, posterior_draws, accurate_draws, title=f"μ=({i},{i})"
+            ax, posterior_draws, accurate_draws, title=f"μ=({i}, {i})"
         )
 
     # legend
