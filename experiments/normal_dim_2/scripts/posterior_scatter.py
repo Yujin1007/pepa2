@@ -99,4 +99,6 @@ def posterior_scatter(rng=np.random.default_rng(), self_consistency=True, rerun=
 if __name__ == "__main__":
     rng = np.random.default_rng(123)
     posterior_scatter(rng=rng, rerun=False)
+
+    rng = np.random.default_rng(123)
     posterior_scatter(rng=rng, self_consistency=False, rerun=False)
