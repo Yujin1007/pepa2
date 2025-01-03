@@ -1,14 +1,15 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
 import numpy as np
 
 from experiments.normal_dim_2.accurate_posterior import (
-    stan_posterior,
+    stan_posterior_draws,
 )
 from experiments.normal_dim_2.generative_model import get_generative_model
 from experiments.normal_dim_2.network_config import get_trainer
-from experiments.normal_dim_2.plots import posterior_scatter_subplot
+from experiments.normal_dim_2.plots import reference_scatter_2
 from src.self_consistency_real.utils import delete_checkpoints
 
 
@@ -34,21 +35,42 @@ def posterior_scatter(rng=np.random.default_rng(), rerun=True):
     fig, axes = plt.subplots(nrows=3, ncols=4, sharex=True, sharey=True)
     axes = axes.flatten()
 
+    # scatter plots
     for i, ax in enumerate(axes):
         input_dict = {
             "parameters": np.array([[1.0, 1.0]], dtype=np.float32),
             "direct_conditions": np.array([[i, i]], dtype=np.float32),
         }
-        posterior_draws = trainer.amortizer.sample(input_dict, n_samples=2000)
-        accurate_mean, _ = stan_posterior([i, i], prior_mean=1, prior_std=1)
-
-        axes[i] = posterior_scatter_subplot(
-            ax,
-            posterior_draws,
-            np.array([accurate_mean, accurate_mean]),
+        posterior_draws = trainer.amortizer.sample(input_dict, n_samples=100)
+        accurate_draws = stan_posterior_draws(
+            [i, i], prior_mean=[1, 1], prior_std=[1, 1], n_samples=100
         )
 
-    path = Path(__file__).parents[1] / "plots" / "sc_increasing_misspecification.pdf"
+        axes[i] = reference_scatter_2(
+            ax, posterior_draws, accurate_draws, title=f"μ=({i},{i})"
+        )
+
+    # legend
+    handles = [
+        Patch(color="#052744", label="NPE+SC"),
+        Patch(color="#adcae6", label="reference"),
+    ]
+
+    fig.legend(
+        handles=handles,
+        loc="lower right",
+        frameon=False,
+        ncol=2,
+        bbox_to_anchor=(1, 0.025),
+    )
+
+    # labels
+    fig.supxlabel("dimension 1")
+    fig.supylabel("dimension 2")
+
+    fig.tight_layout()
+
+    path = Path(__file__).parents[1] / "plots" / "posterior_scatter.pdf"
     fig.savefig(path)
 
     return fig
