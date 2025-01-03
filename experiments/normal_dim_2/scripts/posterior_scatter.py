@@ -8,15 +8,13 @@ from experiments.normal_dim_2.accurate_posterior import (
     stan_posterior_draws,
 )
 from experiments.normal_dim_2.generative_model import get_generative_model
-from experiments.normal_dim_2.network_config import get_trainer
+from experiments.normal_dim_2.network_config import get_trainer, get_trainer_no_sc
 from experiments.normal_dim_2.plots import reference_scatter_2
 from src.self_consistency_real.utils import delete_checkpoints
 
 
 def train_model(rng=np.random.default_rng(), rerun=True):
-    checkpoint_dir = (
-        Path(__file__).parents[1] / "checkpoints" / "sc_increasing_misspecification"
-    )
+    checkpoint_dir = Path(__file__).parents[1] / "checkpoints" / "npe_with_sc"
 
     generative_model = get_generative_model(rng=rng)
     train_data = generative_model(1024)
@@ -29,8 +27,25 @@ def train_model(rng=np.random.default_rng(), rerun=True):
     return trainer
 
 
-def posterior_scatter(rng=np.random.default_rng(), rerun=True):
-    trainer = train_model(rng=rng, rerun=rerun)
+def train_model_no_sc(rng=np.random.default_rng(), rerun=True):
+    checkpoint_dir = Path(__file__).parents[1] / "checkpoints" / "npe_no_sc"
+
+    generative_model = get_generative_model(rng=rng)
+    train_data = generative_model(1024)
+
+    trainer = get_trainer_no_sc(rng=rng, checkpoint_path=checkpoint_dir)
+    if rerun or trainer.loss_history.latest == 0:
+        delete_checkpoints(checkpoint_dir)
+        trainer.train_offline(train_data, epochs=100, lr=0.0005, batch_size=32)
+
+    return trainer
+
+
+def posterior_scatter(rng=np.random.default_rng(), self_consistency=True, rerun=True):
+    if self_consistency:
+        trainer = train_model(rng=rng, rerun=rerun)
+    else:
+        trainer = train_model_no_sc(rng=rng, rerun=rerun)
 
     fig, axes = plt.subplots(nrows=3, ncols=4, sharex=True, sharey=True)
     axes = axes.flatten()
@@ -51,8 +66,9 @@ def posterior_scatter(rng=np.random.default_rng(), rerun=True):
         )
 
     # legend
+    npe_label = "NPE + SC" if self_consistency else "NPE"
     handles = [
-        Patch(color="#052744", label="NPE+SC"),
+        Patch(color="#052744", label=npe_label),
         Patch(color="#adcae6", label="reference"),
     ]
 
@@ -70,7 +86,11 @@ def posterior_scatter(rng=np.random.default_rng(), rerun=True):
 
     fig.tight_layout()
 
-    path = Path(__file__).parents[1] / "plots" / "posterior_scatter.pdf"
+    if self_consistency:
+        path = Path(__file__).parents[1] / "plots" / "posterior_scatter.pdf"
+    else:
+        path = Path(__file__).parents[1] / "plots" / "posterior_scatter_no_sc.pdf"
+
     fig.savefig(path)
 
     return fig
@@ -79,3 +99,4 @@ def posterior_scatter(rng=np.random.default_rng(), rerun=True):
 if __name__ == "__main__":
     rng = np.random.default_rng(123)
     posterior_scatter(rng=rng, rerun=False)
+    posterior_scatter(rng=rng, self_consistency=False, rerun=False)
