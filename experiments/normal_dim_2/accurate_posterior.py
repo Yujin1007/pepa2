@@ -30,6 +30,21 @@ def stan_posterior(
     prior_std: list | np.ndarray,
     y_std=None,
 ):
+    theta = stan_posterior_draws(y, prior_mean, prior_std, y_std)
+
+    post_mean = np.mean(theta, 0)
+    post_std = np.mean(theta, 0)
+
+    return post_mean, post_std
+
+
+def stan_posterior_draws(
+    y: list | np.ndarray,
+    prior_mean: list | np.ndarray,
+    prior_std: list | np.ndarray,
+    y_std=None,
+    n_samples: int = 200,
+):
     if y_std is None:
         y_std = np.full(len(y), 1.0)
 
@@ -50,12 +65,10 @@ def stan_posterior(
     try:
         logger.setLevel(logging.CRITICAL)
         model = CmdStanModel(stan_file=path)
-        fit = model.sample(data, show_progress=False)
+        fit = model.sample(data, show_progress=False, iter_sampling=n_samples // 4)
     finally:
         logger.setLevel(level)
 
     theta = fit.draws_pd("theta")
-    post_mean = np.mean(np.array(theta), 0)
-    post_std = np.std(np.array(theta), 0)
 
-    return post_mean, post_std
+    return np.array(theta)
