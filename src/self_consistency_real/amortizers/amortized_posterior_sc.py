@@ -65,8 +65,14 @@ class AmortizedPosteriorSC(AmortizedPosterior):
         )[0] and tf.greater(lamda, 0.0):
             x = self.real_data
 
+            # Note from Daniel: This shouldn't be sum_out, correct?
+            # If self.summary_net is None we should compute summary statistics
+            # for x and use these instead. sum_out is based on the training data
             condition = x if self.summary_net is None else sum_out
 
+            # Note from Daniel: We can get rid of theta_true, correct?
+            # This is not used anywhere and was only relevant when computing
+            # the SC loss on training data.
             theta_true = input_dict[DEFAULT_KEYS["parameters"]]
             batch_size, *param_dim = theta_true.shape
             # batch_size = self.real_data.shape[0]
