@@ -1,7 +1,5 @@
 import tensorflow as tf
 from bayesflow.amortizers import AmortizedPosterior
-from bayesflow.default_settings import DEFAULT_KEYS
-import numpy as np
 
 from ..schedules import ConstantSchedule
 
@@ -13,11 +11,9 @@ class AmortizedPosteriorSC(AmortizedPosterior):
         simulator,
         real_data,
         lambda_schedule=ConstantSchedule(1.0),
-        n_consistency_samples=10,
+        n_consistency_samples=32,
         theta_clip_value_min=-float("inf"),
         theta_clip_value_max=float("inf"),
-        output_numpy=False,
-        mode="sc",
         *args,
         **kwargs,
     ):
@@ -28,14 +24,12 @@ class AmortizedPosteriorSC(AmortizedPosterior):
         self.step = tf.Variable(0, trainable=False, dtype=tf.int32)
         self.lambda_schedule = lambda_schedule
         self.n_consistency_samples = n_consistency_samples
-        self.output_numpy = output_numpy
         self.theta_clip_value_min = theta_clip_value_min
         self.theta_clip_value_max = theta_clip_value_max
-        self.mode = mode
 
     def compute_loss(self, input_dict, **kwargs):
         self.step.assign_add(1)
-        lamda = self.lambda_schedule(self.step)
+        lambda_ = self.lambda_schedule(self.step)
 
         # Get amortizer outputs
         net_out, sum_out = self(input_dict, return_summary=True, **kwargs)
@@ -60,28 +54,26 @@ class AmortizedPosteriorSC(AmortizedPosterior):
 
         # SELF CONSISTENCY LOSS
 
-        if tf.shape(input_dict[DEFAULT_KEYS["parameters"]])[0] == tf.shape(
-            self.real_data
-        )[0] and tf.greater(lamda, 0.0):
+        if tf.greater(lambda_, 0.0):
             x = self.real_data
+            n_consistency_samples = (
+                self.n_consistency_samples
+            )  # self.n_consistency_samples
+            data_size = x.shape[0]
+            data_dim = x.shape[1]
 
-            # Note from Daniel: This shouldn't be sum_out, correct?
-            # If self.summary_net is None we should compute summary statistics
-            # for x and use these instead. sum_out is based on the training data
-            condition = x if self.summary_net is None else sum_out
+            # z shape: n_consistency_samples, data_size, data_dim
+            z = self.latent_dist.sample((n_consistency_samples, data_size))
 
-            # Note from Daniel: We can get rid of theta_true, correct?
-            # This is not used anywhere and was only relevant when computing
-            # the SC loss on training data.
-            theta_true = input_dict[DEFAULT_KEYS["parameters"]]
-            batch_size, *param_dim = theta_true.shape
-            # batch_size = self.real_data.shape[0]
-            n_consistency_samples = self.real_data.shape[0]
+            # conditions shape: n_consistency_samples, data_size, data_dim,
+            # where the data is repeated across the first dimension, that is, any
+            # indexing into the first dimension returns the same data.
+            x_reshaped = tf.reshape(x, (1, data_size, data_dim))
+            conditions = tf.tile(x_reshaped, [n_consistency_samples, 1, 1])
 
-            z = self.latent_dist.sample((batch_size, n_consistency_samples))
-
+            # theta shape: n_consistency_samples, data_size, data_dim
             theta = tf.stop_gradient(
-                self.inference_net.inverse(z, condition, training=False)
+                self.inference_net.inverse(z, conditions, training=False)
             )
 
             theta = tf.clip_by_value(
@@ -90,40 +82,29 @@ class AmortizedPosteriorSC(AmortizedPosterior):
                 clip_value_max=self.theta_clip_value_max,
             )
 
-            log_prior = self.prior.log_prob(
-                theta
-            )  # dim = (batch_size, n_consistency_samples)
+            # log_prior is log(p(theta)) with shape n_consistency_samples, data_size
+            log_prior = self.prior.log_prob(theta)
 
-            if self.output_numpy:
-                theta = tf.make_ndarray(theta)
-                log_lik = np.empty((batch_size, n_consistency_samples))
-                for i in range(n_consistency_samples):
-                    th = theta[:, i, :]
-                    log_lik[:, i] = self.simulator.log_prob(th, x)
-                log_lik = tf.convert_to_tensor(log_lik, dtype=tf.float32)
+            # log_lik is log(p(y | theta)) with shape n_consistency_samples, data_size
+            log_lik = self.simulator.log_prob(theta, conditions)
 
-            else:
-                log_lik = tf.vectorized_map(
-                    lambda th: self.simulator.log_prob(th, x),
-                    tf.transpose(theta, [1, 0, 2]),
-                )
-                log_lik = tf.transpose(log_lik, [1, 0])
+            # reshape theta to have shape n_consistency_samples, data_size, data_dim.
+            sc_input_dict = {
+                "parameters": theta,
+                "direct_conditions": conditions,
+            }
+            # reshape log_post to have shape n_consistency_samples, data_size
+            log_post = self.log_posterior(sc_input_dict, to_numpy=False)
 
-            updated_dict = input_dict.copy()
-            updated_dict[DEFAULT_KEYS["parameters"]] = theta
-            updated_dict[DEFAULT_KEYS["direct_conditions"]] = x
-            log_post = self.log_posterior(updated_dict, to_numpy=False)
-
+            # marginal likelihood p(y) = p(theta) * p(y | theta) / p(theta | y)
             log_ml = log_prior + log_lik - log_post
 
-            if self.mode == "sc":
-                log_ml_var = tf.math.reduce_variance(log_ml, axis=1)
-                sc_loss = tf.math.reduce_mean(
-                    log_ml_var
-                )  # should the weight of SC loss be increased?
-            else:
-                raise ValueError(f"Mode {self.mode} not recognized.")
+            # shape: data_size
+            log_ml_var = tf.math.reduce_variance(log_ml, axis=-2)
+
+            # shape: 1
+            sc_loss = tf.math.reduce_mean(log_ml_var, axis=-1)
         else:
             sc_loss = tf.constant(0.0)
 
-        return {"Post.Loss": posterior_loss, "SC.Loss": lamda * sc_loss}
+        return {"Post.Loss": posterior_loss, "SC.Loss": tf.multiply(lambda_, sc_loss)}
