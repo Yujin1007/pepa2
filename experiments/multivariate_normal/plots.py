@@ -1,0 +1,67 @@
+import numpy as np
+from matplotlib.axes._axes import Axes
+
+
+def reference_scatter(
+    ax: Axes,
+    posterior_draws: np.ndarray,
+    accurate_posterior: np.ndarray,
+    posterior_label="posterior",
+    accurate_label="reference",
+    title="",
+):
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.set_title(title)
+
+    ax.scatter(
+        posterior_draws[:, 0],
+        posterior_draws[:, 1],
+        label=posterior_label,
+        color="#052744",
+        alpha=0.8,
+        s=0.5,
+    )
+    ax.scatter(
+        accurate_posterior[:, 0],
+        accurate_posterior[:, 1],
+        label=accurate_label,
+        color="#adcae6",
+        s=0.5,
+    )
+
+    return ax
+
+
+def comparison_lines(
+    ax: Axes,
+    y_values: list[list],
+    std_deviations: list[list],
+    title="",
+    labels=None,
+    linestyles=None,
+):
+    if labels is None:
+        labels = [i for i in range(len(y_values))]
+
+    if linestyles is None:
+        linestyles = ["solid" for _ in range(len(y_values))]
+
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    ax.set_title(title)
+
+    for i, y in enumerate(y_values):
+        num_conditions = len(y)
+
+        ax.errorbar(
+            range(num_conditions),
+            y,
+            yerr=std_deviations[i],
+            capsize=2,
+            label=labels[i],
+            linestyle=linestyles[i],
+        )
+
+    return ax
