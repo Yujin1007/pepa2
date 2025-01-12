@@ -1,20 +1,20 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
 import numpy as np
-from bayesflow.computational_utilities import maximum_mean_discrepancy
-from bayesflow.trainers import Trainer
 
 from experiments.multivariate_normal.accurate_posterior import (
-    analytic_posterior,
     analytic_posterior_draws,
+    posterior_bias,
+    posterior_mmd,
 )
 from experiments.multivariate_normal.generative_model import get_generative_model
 from experiments.multivariate_normal.network_config import (
     get_trainer,
     get_trainer_no_sc,
 )
-from experiments.multivariate_normal.plots import comparison_lines
+from experiments.multivariate_normal.plots import reference_scatter, comparison_lines
 from src.self_consistency_real.utils import delete_checkpoints
 
 
@@ -58,44 +58,6 @@ def train_model_no_sc(dimension: int, replication: int, rerun=True):
         trainer.train_offline(train_data, epochs=100, lr=0.0005, batch_size=32)
 
     return trainer
-
-
-def posterior_bias(trainer: Trainer, observed_data: list):
-    D = len(observed_data)
-    input_dict = {
-        "parameters": np.array([[0.0] * D], dtype=np.float32),
-        "direct_conditions": np.array([observed_data], dtype=np.float32),
-    }
-    posterior_draws = trainer.amortizer.sample(input_dict, n_samples=50000)
-
-    posterior_mean = np.mean(posterior_draws, axis=0)
-    posterior_std = np.std(posterior_draws, axis=0)
-
-    accurate_posterior = analytic_posterior(
-        observed_data, prior_mean=[0.0] * D, prior_std=[1.0] * D
-    )
-
-    mean_bias = posterior_mean - accurate_posterior[0]
-    std_bias = posterior_std - accurate_posterior[1]
-
-    return mean_bias, std_bias
-
-
-def posterior_mmd(trainer: Trainer, observed_data: list):
-    D = len(observed_data)
-
-    input_dict = {
-        "parameters": np.array([[0.0] * D], dtype=np.float32),
-        "direct_conditions": np.array([observed_data], dtype=np.float32),
-    }
-    posterior_draws = trainer.amortizer.sample(input_dict, n_samples=1000)
-    accurate_draws = analytic_posterior_draws(
-        observed_data, prior_mean=[0.0] * D, prior_std=[1.0] * D, n_samples=1000
-    ).astype(np.float32)
-
-    mmd = maximum_mean_discrepancy(posterior_draws, accurate_draws)
-
-    return mmd
 
 
 def posterior_metrics():
@@ -196,8 +158,68 @@ def posterior_metric_plot():
     return fig
 
 
+def posterior_scatter_plot(self_consistency=True):
+    if self_consistency:
+        trainer = train_model(10, 0, rerun=False)
+    else:
+        trainer = train_model_no_sc(10, 0, rerun=False)
+
+    fig, axes = plt.subplots(nrows=3, ncols=4, sharex=True, sharey=True)
+    axes = axes.flatten()
+
+    # scatter plots
+    for i, ax in enumerate(axes):
+        input_dict = {
+            "parameters": np.array([[0.0] * 10], dtype=np.float32),
+            "direct_conditions": np.array([[i] * 10], dtype=np.float32),
+        }
+        posterior_draws = trainer.amortizer.sample(input_dict, n_samples=100)
+        accurate_draws = analytic_posterior_draws(
+            [i] * 10,
+            prior_mean=[0.0] * 10,
+            prior_std=[1.0] * 10,
+            y_std=None,
+            n_samples=100,
+        )
+
+        axes[i] = reference_scatter(ax, posterior_draws, accurate_draws, title=f"μ={i}")
+
+    # legend
+    npe_label = "NPE + SC" if self_consistency else "NPE only"
+    handles = [
+        Patch(color="#052744", label=npe_label),
+        Patch(color="#adcae6", label="reference"),
+    ]
+
+    fig.legend(
+        handles=handles,
+        loc="lower right",
+        frameon=False,
+        ncol=2,
+        bbox_to_anchor=(1, 0.025),
+    )
+
+    # labels
+    fig.supxlabel("dimension 1")
+    fig.supylabel("dimension 2")
+
+    fig.tight_layout()
+
+    if self_consistency:
+        path = Path(__file__).parents[0] / "plots" / "posterior_scatter_with_sc.pdf"
+    else:
+        path = Path(__file__).parents[0] / "plots" / "posterior_scatter_npe_only.pdf"
+
+    fig.savefig(path)
+
+    return fig
+
+
 if __name__ == "__main__":
     for dimension in [2, 10, 100]:
         for replication in range(10):
             train_model(dimension, replication, rerun=False)
             train_model_no_sc(dimension, replication, rerun=False)
+
+    posterior_metric_plot()
+    posterior_scatter_plot()

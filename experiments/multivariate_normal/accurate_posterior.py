@@ -4,6 +4,46 @@ from pathlib import Path
 import numpy as np
 from cmdstanpy import CmdStanModel
 from scipy.stats import multivariate_normal
+from bayesflow.trainers import Trainer
+from bayesflow.computational_utilities import maximum_mean_discrepancy
+
+
+def posterior_bias(trainer: Trainer, observed_data: list):
+    D = len(observed_data)
+    input_dict = {
+        "parameters": np.array([[0.0] * D], dtype=np.float32),
+        "direct_conditions": np.array([observed_data], dtype=np.float32),
+    }
+    posterior_draws = trainer.amortizer.sample(input_dict, n_samples=50000)
+
+    posterior_mean = np.mean(posterior_draws, axis=0)
+    posterior_std = np.std(posterior_draws, axis=0)
+
+    accurate_posterior = analytic_posterior(
+        observed_data, prior_mean=[0.0] * D, prior_std=[1.0] * D
+    )
+
+    mean_bias = posterior_mean - accurate_posterior[0]
+    std_bias = posterior_std - accurate_posterior[1]
+
+    return mean_bias, std_bias
+
+
+def posterior_mmd(trainer: Trainer, observed_data: list):
+    D = len(observed_data)
+
+    input_dict = {
+        "parameters": np.array([[0.0] * D], dtype=np.float32),
+        "direct_conditions": np.array([observed_data], dtype=np.float32),
+    }
+    posterior_draws = trainer.amortizer.sample(input_dict, n_samples=1000)
+    accurate_draws = analytic_posterior_draws(
+        observed_data, prior_mean=[0.0] * D, prior_std=[1.0] * D, n_samples=1000
+    ).astype(np.float32)
+
+    mmd = maximum_mean_discrepancy(posterior_draws, accurate_draws)
+
+    return mmd
 
 
 def analytic_posterior(
@@ -33,15 +73,12 @@ def analytic_posterior_draws(
     y_std=None,
     n_samples: int = 200,
 ):
-    D = len(y)
     if y_std is None:
         y_std = np.full(len(y), 1.0)
 
     post_mean, post_std = analytic_posterior(y, prior_mean, prior_std, y_std)
     post_var = post_std**2
-    draws = multivariate_normal.rvs(
-        post_mean * D, np.diag(post_var * D), size=n_samples
-    )
+    draws = multivariate_normal.rvs(post_mean, np.diag(post_var), size=n_samples)
 
     return draws
 
@@ -56,7 +93,7 @@ def stan_posterior_draws(
     if y_std is None:
         y_std = np.full(len(y), 1.0)
 
-    path = str(Path(__file__).parents[0] / "stan" / "normal_dim_2.stan")
+    path = str(Path(__file__).parents[0] / "normal_dim_2.stan")
 
     data = {
         "N": 1,
