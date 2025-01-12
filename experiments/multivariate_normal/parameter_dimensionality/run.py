@@ -158,11 +158,9 @@ def posterior_metric_plot():
     return fig
 
 
-def posterior_scatter_plot(self_consistency=True):
-    if self_consistency:
-        trainer = train_model(10, 0, rerun=False)
-    else:
-        trainer = train_model_no_sc(10, 0, rerun=False)
+def posterior_scatter_plot():
+    trainer = train_model(10, 0, rerun=False)
+    trainer_no_sc = train_model_no_sc(10, 0, rerun=False)
 
     fig, axes = plt.subplots(nrows=3, ncols=4, sharex=True, sharey=True)
     axes = axes.flatten()
@@ -181,13 +179,20 @@ def posterior_scatter_plot(self_consistency=True):
             y_std=None,
             n_samples=100,
         )
+        no_sc_posterior = trainer_no_sc.amortizer.sample(input_dict, n_samples=100)
 
-        axes[i] = reference_scatter(ax, posterior_draws, accurate_draws, title=f"μ={i}")
+        axes[i] = reference_scatter(
+            ax,
+            posterior_draws,
+            accurate_draws,
+            no_sc_posterior=no_sc_posterior,
+            title=f"μ={i}",
+        )
 
     # legend
-    npe_label = "NPE + SC" if self_consistency else "NPE only"
     handles = [
-        Patch(color="#052744", label=npe_label),
+        Patch(color="#052744", label="NPE + SC"),
+        Patch(color="grey", label="NPE only"),
         Patch(color="#adcae6", label="reference"),
     ]
 
@@ -195,20 +200,19 @@ def posterior_scatter_plot(self_consistency=True):
         handles=handles,
         loc="lower right",
         frameon=False,
-        ncol=2,
-        bbox_to_anchor=(1, 0.025),
+        ncol=3,
+        bbox_to_anchor=(1, 0.0),
     )
 
     # labels
-    fig.supxlabel("dimension 1")
+    subxlabel = fig.supxlabel("dimension 1\n\n")
+    subxlabel.set_y(0.05)
+
     fig.supylabel("dimension 2")
 
     fig.tight_layout()
 
-    if self_consistency:
-        path = Path(__file__).parents[0] / "plots" / "posterior_scatter_with_sc.pdf"
-    else:
-        path = Path(__file__).parents[0] / "plots" / "posterior_scatter_npe_only.pdf"
+    path = Path(__file__).parents[0] / "plots" / "posterior_scatter.pdf"
 
     fig.savefig(path)
 
@@ -223,3 +227,4 @@ if __name__ == "__main__":
 
     posterior_metric_plot()
     posterior_scatter_plot()
+    posterior_scatter_plot(self_consistency=False)

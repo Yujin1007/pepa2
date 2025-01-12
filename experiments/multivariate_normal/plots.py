@@ -7,6 +7,7 @@ def reference_scatter(
     ax: Axes,
     posterior_draws: np.ndarray,
     accurate_posterior: np.ndarray,
+    no_sc_posterior=None,
     posterior_label="posterior",
     accurate_label="reference",
     title="",
@@ -16,6 +17,14 @@ def reference_scatter(
     ax.set_title(title)
 
     ax.scatter(
+        accurate_posterior[:, 0],
+        accurate_posterior[:, 1],
+        label=accurate_label,
+        color="#adcae6",
+        s=0.5,
+    )
+
+    ax.scatter(
         posterior_draws[:, 0],
         posterior_draws[:, 1],
         label=posterior_label,
@@ -23,13 +32,16 @@ def reference_scatter(
         alpha=0.8,
         s=0.5,
     )
-    ax.scatter(
-        accurate_posterior[:, 0],
-        accurate_posterior[:, 1],
-        label=accurate_label,
-        color="#adcae6",
-        s=0.5,
-    )
+
+    if no_sc_posterior is not None:
+        ax.scatter(
+            no_sc_posterior[:, 0],
+            no_sc_posterior[:, 1],
+            label="no_sc_posterior",
+            s=10,
+            color="grey",
+            zorder=0,
+        )
 
     return ax
 
