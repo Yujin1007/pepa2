@@ -10,7 +10,7 @@ def analytic_posterior(
     y: list | np.ndarray,
     prior_mean: list | np.ndarray,
     prior_std: list | np.ndarray,
-    y_std=None | np.ndarray,
+    y_std=None,
 ):
     if y_std is None:
         y_std = np.full(len(y), 1.0)
@@ -30,14 +30,17 @@ def analytic_posterior_draws(
     y: list | np.ndarray,
     prior_mean: list | np.ndarray,
     prior_std: list | np.ndarray,
-    y_std=None | np.ndarray,
+    y_std=None,
     n_samples: int = 200,
 ):
     D = len(y)
+    if y_std is None:
+        y_std = np.full(len(y), 1.0)
+
     post_mean, post_std = analytic_posterior(y, prior_mean, prior_std, y_std)
     post_var = post_std**2
     draws = multivariate_normal.rvs(
-        [post_mean] * D, np.diag([post_var] * D), size=n_samples
+        post_mean * D, np.diag(post_var * D), size=n_samples
     )
 
     return draws
