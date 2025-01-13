@@ -227,4 +227,3 @@ if __name__ == "__main__":
 
     posterior_metric_plot()
     posterior_scatter_plot()
-    posterior_scatter_plot(self_consistency=False)
