@@ -36,6 +36,7 @@ def configurator(forward_dict):
 
 def get_amortizer(
     dimension=10,
+    dataset_size=32,
     rng=np.random.default_rng(),
 ):
     model = get_generative_model(dimension=dimension, rng=rng)
@@ -44,7 +45,9 @@ def get_amortizer(
     simulator = model.simulator.simulator
     prior = model.prior.prior
 
-    real_data = multivariate_normal([3.0] * dimension).rvs(size=32, random_state=rng)
+    real_data = multivariate_normal([3.0] * dimension).rvs(
+        size=dataset_size, random_state=rng
+    )
     if len(real_data.shape) == 1:
         real_data = np.expand_dims(real_data, axis=0)
 
@@ -58,9 +61,9 @@ def get_amortizer(
     return amortizer
 
 
-def get_trainer(dimension=10, rng=np.random.default_rng(), **kwargs):
+def get_trainer(dimension=10, dataset_size=32, rng=np.random.default_rng(), **kwargs):
     generative_model = get_generative_model(dimension=dimension, rng=rng)
-    amortizer = get_amortizer(dimension=dimension, rng=rng)
+    amortizer = get_amortizer(dimension=dimension, dataset_size=dataset_size, rng=rng)
 
     trainer = bf.trainers.Trainer(
         amortizer=amortizer,
