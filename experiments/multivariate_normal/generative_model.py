@@ -8,12 +8,13 @@ from bayesflow.simulation import GenerativeModel
 def get_generative_model(
     prior: PriorWithLogProb | None = None,
     simulator: SimulatorWithLogProb | None = None,
+    dimension: int = 10,
     rng=np.random.default_rng(),
 ):
     if prior is None:
-        prior = PriorWithLogProb(rng=rng)
+        prior = PriorWithLogProb(dimension=dimension, rng=rng)
     if simulator is None:
-        simulator = SimulatorWithLogProb(rng=rng)
+        simulator = SimulatorWithLogProb(dimension=dimension, rng=rng)
 
     model = GenerativeModel(
         prior=prior,
@@ -26,21 +27,17 @@ def get_generative_model(
 
 
 class SimulatorWithLogProb:
-    def __init__(self, scale=1, rng=np.random.default_rng()):
+    def __init__(self, scale=1, dimension=10, rng=np.random.default_rng()):
         self.scale = scale
+        self.dimension = dimension
         self.rng = rng
 
     def __call__(self, theta):
-        y1 = self.rng.normal(loc=theta[0], scale=self.scale)
-        y2 = self.rng.normal(loc=theta[1], scale=self.scale)
-
-        x = np.array([y1, y2])
-
-        return x
+        return self.rng.normal(loc=theta, scale=self.scale)
 
     def log_prob(self, theta, x):
         dist = tfp.distributions.Independent(
-            tfp.distributions.Normal(loc=theta, scale=[self.scale, self.scale]),
+            tfp.distributions.Normal(loc=theta, scale=self.scale),
             reinterpreted_batch_ndims=1,
         )
 
@@ -48,23 +45,19 @@ class SimulatorWithLogProb:
 
 
 class PriorWithLogProb:
-    def __init__(self, loc=0, scale=1, rng=np.random.default_rng()):
+    def __init__(self, loc=0, scale=1, dimension=10, rng=np.random.default_rng()):
         self.loc = loc
         self.scale = scale
+        self.dimension = dimension
         self.rng = rng
 
     def __call__(self):
-        y1 = self.rng.normal(loc=self.loc, scale=self.scale)
-        y2 = self.rng.normal(loc=self.loc, scale=self.scale)
-
-        theta = np.array([y1, y2])
-
-        return theta
+        return self.rng.normal(loc=self.loc, scale=self.scale, size=(self.dimension,))
 
     def log_prob(self, theta):
         dist = tfp.distributions.Independent(
             tfp.distributions.Normal(
-                loc=[self.loc, self.loc], scale=[self.scale, self.scale]
+                loc=[self.loc] * self.dimension, scale=[self.scale] * self.dimension
             ),
             reinterpreted_batch_ndims=1,
         )

@@ -1,7 +1,6 @@
 import tensorflow as tf
 from bayesflow.amortizers import AmortizedPosteriorLikelihood
 from bayesflow.default_settings import DEFAULT_KEYS
-import numpy as np
 
 from ..schedules import ConstantSchedule
 
@@ -32,7 +31,7 @@ class AmortizedPosteriorLikelihoodSC(AmortizedPosteriorLikelihood):
     @tf.function
     def compute_loss(self, input_dict, **kwargs):
         self.step.assign_add(1)
-        lamda = self.lambda_schedule(self.step)
+        lambda_ = self.lambda_schedule(self.step)
 
         # POSTERIOR LOSS ####
         # Get amortizer outputs
@@ -70,50 +69,60 @@ class AmortizedPosteriorLikelihoodSC(AmortizedPosteriorLikelihood):
         )
 
         # SELF CONSISTENCY LOSS ####
-        if tf.shape(posterior_input_dict[DEFAULT_KEYS["parameters"]])[0] == tf.shape(
-            self.real_data
-        )[0] and tf.greater(lamda, 0.0):
+        if tf.greater(lambda_, 0.0):
             x = self.real_data
-            condition = x
-            batch_size = self.real_data.shape[0]
-            n_consistency_samples = self.real_data.shape[0]
+            n_consistency_samples = self.n_consistency_samples
+            data_size = x.shape[0]
+            data_dim = x.shape[1]
 
+            # z shape: n_consistency_samples, data_size, data_dim
             z = self.amortized_posterior.latent_dist.sample(
-                (batch_size, n_consistency_samples)
+                (n_consistency_samples, data_size)
             )
 
+            # conditions shape: n_consistency_samples, data_size, data_dim,
+            # where the data is repeated across the first dimension, that is, any
+            # indexing into the first dimension returns the same data.
+            x_reshaped = tf.reshape(x, (1, data_size, data_dim))
+            conditions = tf.tile(x_reshaped, [n_consistency_samples, 1, 1])
+
+            # theta shape: n_consistency_samples, data_size, data_dim
             theta = tf.stop_gradient(
                 self.amortized_posterior.inference_net.inverse(
-                    z, condition, training=False
+                    z, conditions, training=False
                 )
             )
+            theta = tf.clip_by_value(
+                theta,
+                clip_value_min=self.theta_clip_value_min,
+                clip_value_max=self.theta_clip_value_max,
+            )
 
-            log_prior = self.prior.log_prob(
-                theta
-            )  # dim = (batch_size, n_consistency_samples)
+            # log_prior is log(p(theta)) with shape n_consistency_samples, data_size
+            log_prior = self.prior.log_prob(theta)
 
-            updated_lik_dict = {
+            # log_lik is log(p(y | theta)) with shape n_consistency_samples, data_size
+            lik_dict = {
                 DEFAULT_KEYS["conditions"]: theta,
-                DEFAULT_KEYS["observables"]: tf.tile(
-                    x[:, tf.newaxis, :], [1, n_consistency_samples, 1]
-                ),
+                DEFAULT_KEYS["observables"]: conditions,
             }
-            log_lik = self.log_likelihood(updated_lik_dict, to_numpy=False)
+            log_lik = self.log_likelihood(lik_dict, to_numpy=False)
 
-            updated_dict = posterior_input_dict.copy()
-            updated_dict[DEFAULT_KEYS["parameters"]] = theta
-            updated_dict[DEFAULT_KEYS["direct_conditions"]] = x
-            log_post = self.log_posterior(updated_dict, to_numpy=False)
+            posterior_dict = {"parameters": theta, "direct_conditions": conditions}
+            log_post = self.log_posterior(posterior_dict, to_numpy=False)
 
+            # marginal likelihood p(y) = p(theta) * p(y | theta) / p(theta | y)
             log_ml = log_prior + log_lik - log_post
-            log_ml_var = tf.math.reduce_variance(log_ml, axis=1)
+            # shape: data_size
+            log_ml_var = tf.math.reduce_variance(log_ml, axis=-2)
 
-            sc_loss = tf.math.reduce_mean(log_ml_var)
+            # shape: 1
+            sc_loss = tf.math.reduce_mean(log_ml_var, axis=-1)
         else:
             sc_loss = tf.constant(0.0)
 
         return {
             "Post.Loss": posterior_loss,
             "Lik.Loss": likelihood_loss,
-            "SC.Loss": sc_loss * lamda,
+            "SC.Loss": sc_loss * lambda_,
         }

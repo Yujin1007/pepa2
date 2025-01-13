@@ -1,17 +1,25 @@
 import bayesflow as bf
 import numpy as np
-from scipy.stats import multivariate_normal
-from .generative_model import get_generative_model
-from src.self_consistency_real.amortizers import AmortizedPosteriorSC
+import tensorflow as tf
 from bayesflow.amortizers import AmortizedPosterior
+from scipy.stats import multivariate_normal
+
+from src.self_consistency_real.amortizers import (
+    AmortizedPosteriorSC,
+)
+
+from .generative_model import get_generative_model
 
 
-def get_inference_network():
+def get_inference_network(dimension=10):
     network = bf.networks.InvertibleNetwork(
-        num_params=2,
+        num_params=dimension,
         num_coupling_layers=5,
-        coupling_design="interleaved",
-        permutation="learnable",
+        coupling_design="spline",
+        coupling_settings={
+            "dense_args": dict(units=128),
+            "kernel_regularizer": tf.keras.regularizers.l2(1e-3),
+        },
     )
 
     return network
@@ -27,15 +35,21 @@ def configurator(forward_dict):
 
 
 def get_amortizer(
+    dimension=10,
+    dataset_size=32,
     rng=np.random.default_rng(),
 ):
-    model = get_generative_model(rng=rng)
-    inference_net = get_inference_network()
+    model = get_generative_model(dimension=dimension, rng=rng)
+    inference_net = get_inference_network(dimension=dimension)
 
     simulator = model.simulator.simulator
     prior = model.prior.prior
 
-    real_data = multivariate_normal([2.5, 2.5]).rvs(size=32, random_state=rng)
+    real_data = multivariate_normal([3.0] * dimension).rvs(
+        size=dataset_size, random_state=rng
+    )
+    if len(real_data.shape) == 1:
+        real_data = np.expand_dims(real_data, axis=0)
 
     amortizer = AmortizedPosteriorSC(
         prior=prior,
@@ -47,9 +61,9 @@ def get_amortizer(
     return amortizer
 
 
-def get_trainer(rng=np.random.default_rng(), **kwargs):
-    generative_model = get_generative_model(rng=rng)
-    amortizer = get_amortizer(rng=rng)
+def get_trainer(dimension=10, dataset_size=32, rng=np.random.default_rng(), **kwargs):
+    generative_model = get_generative_model(dimension=dimension, rng=rng)
+    amortizer = get_amortizer(dimension=dimension, dataset_size=dataset_size, rng=rng)
 
     trainer = bf.trainers.Trainer(
         amortizer=amortizer,
@@ -61,9 +75,9 @@ def get_trainer(rng=np.random.default_rng(), **kwargs):
     return trainer
 
 
-def get_trainer_no_sc(rng=np.random.default_rng(), **kwargs):
-    generative_model = get_generative_model(rng=rng)
-    inference_net = get_inference_network()
+def get_trainer_no_sc(dimension=10, rng=np.random.default_rng(), **kwargs):
+    generative_model = get_generative_model(dimension=dimension, rng=rng)
+    inference_net = get_inference_network(dimension=dimension)
 
     amortizer = AmortizedPosterior(inference_net=inference_net)
 

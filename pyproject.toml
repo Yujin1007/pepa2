@@ -13,4 +13,6 @@ dependencies = [
 [tool.uv]
 dev-dependencies = [
     "ipython>=8.30.0",
+    "scipy-stubs>=1.15.0.0",
+    "types-tensorflow>=2.18.0.20241227",
 ]
