@@ -1,11 +1,16 @@
 import logging
 from pathlib import Path
 
+from bayesflow.amortizers import AmortizedLikelihood, AmortizedPosteriorLikelihood
 import numpy as np
 from cmdstanpy import CmdStanModel
 from scipy.stats import multivariate_normal
 from bayesflow.trainers import Trainer
 from bayesflow.computational_utilities import maximum_mean_discrepancy
+
+from src.self_consistency_real.amortizers.amortized_posterior_likelihood_sc import (
+    AmortizedPosteriorLikelihoodSC,
+)
 
 
 def posterior_bias(trainer: Trainer, observed_data: list):
@@ -13,8 +18,19 @@ def posterior_bias(trainer: Trainer, observed_data: list):
     input_dict = {
         "parameters": np.array([[0.0] * D], dtype=np.float32),
         "direct_conditions": np.array([observed_data], dtype=np.float32),
+        "conditions": np.array([[0.0] * D], dtype=np.float32),
+        "observables": np.array([observed_data], dtype=np.float32),
     }
-    posterior_draws = trainer.amortizer.sample(input_dict, n_samples=50000)
+
+    if (
+        type(trainer.amortizer) is AmortizedPosteriorLikelihoodSC
+        or type(trainer.amortizer) is AmortizedPosteriorLikelihood
+    ):
+        posterior_draws = trainer.amortizer.sample(
+            input_dict, n_post_samples=1000, n_lik_samples=1000
+        )["posterior_samples"]
+    else:
+        posterior_draws = trainer.amortizer.sample(input_dict, n_samples=1000)
 
     posterior_mean = np.mean(posterior_draws, axis=0)
     posterior_std = np.std(posterior_draws, axis=0)
@@ -35,8 +51,19 @@ def posterior_mmd(trainer: Trainer, observed_data: list):
     input_dict = {
         "parameters": np.array([[0.0] * D], dtype=np.float32),
         "direct_conditions": np.array([observed_data], dtype=np.float32),
+        "conditions": np.array([[0.0] * D], dtype=np.float32),
+        "observables": np.array([observed_data], dtype=np.float32),
     }
-    posterior_draws = trainer.amortizer.sample(input_dict, n_samples=1000)
+    if (
+        type(trainer.amortizer) is AmortizedPosteriorLikelihoodSC
+        or type(trainer.amortizer) is AmortizedPosteriorLikelihood
+    ):
+        posterior_draws = trainer.amortizer.sample(
+            input_dict, n_post_samples=1000, n_lik_samples=1000
+        )["posterior_samples"]
+    else:
+        posterior_draws = trainer.amortizer.sample(input_dict, n_samples=1000)
+
     accurate_draws = analytic_posterior_draws(
         observed_data, prior_mean=[0.0] * D, prior_std=[1.0] * D, n_samples=1000
     ).astype(np.float32)
