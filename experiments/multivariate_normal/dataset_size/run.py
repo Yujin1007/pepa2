@@ -1,0 +1,167 @@
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+from experiments.multivariate_normal.accurate_posterior import (
+    posterior_bias,
+    posterior_mmd,
+)
+from experiments.multivariate_normal.generative_model import get_generative_model
+from experiments.multivariate_normal.network_config import (
+    get_trainer,
+    get_trainer_no_sc,
+)
+from experiments.multivariate_normal.plots import comparison_lines
+from src.self_consistency_real.utils import delete_checkpoints
+
+
+def train_model(dataset_size: int, replication: int, rerun=True):
+    rng = np.random.default_rng(replication)
+    checkpoint_dir = (
+        Path(__file__).parents[0]
+        / "checkpoints"
+        / f"dataset_size_{dataset_size}"
+        / f"npe_with_sc_{replication}"
+    )
+
+    generative_model = get_generative_model(dimension=10, rng=rng)
+    train_data = generative_model(1024)
+
+    trainer = get_trainer(
+        dimension=10, dataset_size=dataset_size, rng=rng, checkpoint_path=checkpoint_dir
+    )
+    if rerun or trainer.loss_history.latest == 0:
+        delete_checkpoints(checkpoint_dir)
+        trainer.train_offline(train_data, epochs=100, lr=0.0005, batch_size=32)
+
+    return trainer
+
+
+def train_model_no_sc(dimension: int, replication: int, rerun=True):
+    rng = np.random.default_rng(replication)
+    checkpoint_dir = (
+        Path(__file__).parents[0]
+        / "checkpoints"
+        / "dataset_size_0"
+        / f"npe_only_{replication}"
+    )
+
+    generative_model = get_generative_model(dimension=dimension, rng=rng)
+    train_data = generative_model(1024)
+
+    trainer = get_trainer_no_sc(
+        dimension=dimension, rng=rng, checkpoint_path=checkpoint_dir
+    )
+    if rerun or trainer.loss_history.latest == 0:
+        delete_checkpoints(checkpoint_dir)
+        trainer.train_offline(train_data, epochs=100, lr=0.0005, batch_size=32)
+
+    return trainer
+
+
+def posterior_metrics():
+    # shape:
+    # metric (mean_bias, std_bias, mmd),
+    # dataset_size (1, 4, 32),
+    # location (range(12))
+    # replication (range(10)).
+    metrics = np.zeros((3, 3, 12, 10))
+
+    for dataset_size_idx, dataset_size in enumerate([1, 4, 32]):
+        for replication in range(10):
+            trainer = train_model(dataset_size, replication, rerun=False)
+            for location in range(12):
+                mean, std = posterior_bias(trainer, [location] * 10)
+                mmd = posterior_mmd(trainer, [location] * 10)
+
+                metrics[0, dataset_size_idx, location, replication] = mean[0]
+                metrics[1, dataset_size_idx, location, replication] = std[0]
+                metrics[2, dataset_size_idx, location, replication] = mmd
+
+    return metrics
+
+
+def posterior_metrics_no_sc():
+    # shape:
+    # metric (mean_bias, std_bias, mmd),
+    # location (range(12))
+    # replication (range(10)).
+    metrics = np.zeros((3, 12, 10))
+
+    for replication in range(10):
+        trainer = train_model_no_sc(10, replication, rerun=False)
+        for location in range(12):
+            mean, std = posterior_bias(trainer, [location] * 10)
+            mmd = posterior_mmd(trainer, [location] * 10)
+
+            metrics[0, location, replication] = mean[0]
+            metrics[1, location, replication] = std[0]
+            metrics[2, location, replication] = mmd
+
+    return metrics
+
+
+def posterior_metric_plot():
+    metrics = posterior_metrics()
+
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+    axes = axes.flatten()
+
+    titles = [r"$\mu$-bias", r"$\sigma$-bias", r"distance"]
+    ylabels = [
+        r"$\mu_{\text{est.}} - \mu_{\text{true}}$",
+        r"$\sigma_{\text{est.}} - \sigma_{\text{true}}$",
+        "MMD",
+    ]
+    labels = ["1", "4", "32"]
+    offsets = [-0.2, 0, 0.2]
+
+    for i, ax in enumerate(axes):
+        means = [np.mean(metrics[i, dim_idx, :, :], axis=-1) for dim_idx in range(3)]
+        stds = [np.std(metrics[i, dim_idx, :, :], axis=-1) for dim_idx in range(3)]
+
+        axes[i] = comparison_lines(
+            ax,
+            means,
+            stds,
+            linestyles=[":", "-.", "--"],
+            colors=["#aebac5", "#648198", "#052744"],
+            offsets=offsets,
+            labels=labels,
+            ylabel=ylabels[i],
+            title=titles[i],
+        )
+
+    fig.supxlabel("data location\n\n", fontsize=16)
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        loc="lower right",
+        ncol=3,
+        fontsize=16,
+        title="dataset size",
+        title_fontsize=16,
+        bbox_to_anchor=(1, 0),
+        frameon=False,
+    )
+
+    fig.tight_layout()
+
+    path = Path(__file__).parents[0] / "plots" / "posterior_metric_plot.pdf"
+    fig.savefig(path)
+
+    return fig
+
+
+if __name__ == "__main__":
+    for dataset_size in [1, 4, 32]:
+        for replication in range(10):
+            train_model(dataset_size, replication, rerun=False)
+
+    for replication in range(10):
+        train_model_no_sc(10, replication, rerun=False)
+
+    posterior_metric_plot()
