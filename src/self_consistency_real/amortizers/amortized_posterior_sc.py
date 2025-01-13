@@ -88,12 +88,10 @@ class AmortizedPosteriorSC(AmortizedPosterior):
             # log_lik is log(p(y | theta)) with shape n_consistency_samples, data_size
             log_lik = self.simulator.log_prob(theta, conditions)
 
-            # reshape theta to have shape n_consistency_samples, data_size, data_dim.
             sc_input_dict = {
                 "parameters": theta,
                 "direct_conditions": conditions,
             }
-            # reshape log_post to have shape n_consistency_samples, data_size
             log_post = self.log_posterior(sc_input_dict, to_numpy=False)
 
             # marginal likelihood p(y) = p(theta) * p(y | theta) / p(theta | y)
