@@ -13,14 +13,15 @@ from src.self_consistency_real.amortizers.amortized_posterior_likelihood_sc impo
 )
 
 
-def posterior_bias(trainer: Trainer, observed_data: list):
-    D = len(observed_data)
-    input_dict = {
-        "parameters": np.array([[0.0] * D], dtype=np.float32),
-        "direct_conditions": np.array([observed_data], dtype=np.float32),
-        "conditions": np.array([[0.0] * D], dtype=np.float32),
-        "observables": np.array([observed_data], dtype=np.float32),
+def posterior_bias(trainer: Trainer, observed_data: list | np.ndarray):
+    observed_data = np.array(observed_data)
+    D = observed_data.shape[-1]
+
+    forward_dict = {
+        "prior_draws": np.array([[0.0] * D], dtype=np.float32),
+        "sim_data": np.array([observed_data], dtype=np.float32),
     }
+    input_dict = trainer.configurator(forward_dict)
 
     if (
         type(trainer.amortizer) is AmortizedPosteriorLikelihoodSC
@@ -45,15 +46,16 @@ def posterior_bias(trainer: Trainer, observed_data: list):
     return mean_bias, std_bias
 
 
-def posterior_mmd(trainer: Trainer, observed_data: list):
-    D = len(observed_data)
+def posterior_mmd(trainer: Trainer, observed_data: list | np.ndarray):
+    observed_data = np.array(observed_data)
+    D = observed_data.shape[-1]
 
-    input_dict = {
-        "parameters": np.array([[0.0] * D], dtype=np.float32),
-        "direct_conditions": np.array([observed_data], dtype=np.float32),
-        "conditions": np.array([[0.0] * D], dtype=np.float32),
-        "observables": np.array([observed_data], dtype=np.float32),
+    forward_dict = {
+        "prior_draws": np.array([[0.0] * D], dtype=np.float32),
+        "sim_data": np.array([observed_data], dtype=np.float32),
     }
+    input_dict = trainer.configurator(forward_dict)
+
     if (
         type(trainer.amortizer) is AmortizedPosteriorLikelihoodSC
         or type(trainer.amortizer) is AmortizedPosteriorLikelihood
@@ -83,12 +85,20 @@ def analytic_posterior(
         y_std = np.full(len(y), 1.0)
 
     y = np.array(y)
+
     prior_mean = np.array(prior_mean)
     prior_std = np.array(prior_std)
     y_std = np.array(y_std)
 
-    post_var = 1 / (1 / prior_std**2 + 1 / y_std**2)
-    post_mean = post_var * (prior_mean / prior_std**2 + y / y_std**2)
+    sample_mean = np.mean(y, axis=0)
+
+    N = 1 if y.ndim == 1 else y.shape[0]
+
+    post_mean = (
+        prior_std**2 / ((y_std**2 / N) + prior_std**2) * sample_mean
+        + y_std**2 / ((y_std**2) / N + prior_std**2) * prior_mean
+    )
+    post_var = 1 / (1 / prior_std**2 + N / y_std**2)
 
     return post_mean, np.sqrt(post_var)
 
