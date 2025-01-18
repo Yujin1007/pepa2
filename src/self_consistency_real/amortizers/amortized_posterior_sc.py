@@ -55,23 +55,27 @@ class AmortizedPosteriorSC(AmortizedPosterior):
         # SELF CONSISTENCY LOSS
 
         if tf.greater(lambda_, 0.0):
+            # either has the shape (num_datasets, data_dim) for no summary network
+            # or (num_datasets, num_observations, data_dim) if a summary network
+            # is to be used
             x = self.real_data
-            n_consistency_samples = (
-                self.n_consistency_samples
-            )  # self.n_consistency_samples
-            data_size = x.shape[0]
-            data_dim = x.shape[1]
+            n_datasets = x.shape[0]
 
             # z shape: n_consistency_samples, data_size, data_dim
-            z = self.latent_dist.sample((n_consistency_samples, data_size))
+            z = self.latent_dist.sample((self.n_consistency_samples, n_datasets))
 
-            # conditions shape: n_consistency_samples, data_size, data_dim,
-            # where the data is repeated across the first dimension, that is, any
-            # indexing into the first dimension returns the same data.
-            x_reshaped = tf.reshape(x, (1, data_size, data_dim))
-            conditions = tf.tile(x_reshaped, [n_consistency_samples, 1, 1])
+            # add a n_consistency_samples dimension as first (0th) index to x
+            # conditions shape: n_consistency_samples, n_datasets, summary_dim/data_dim
+            if self.summary_net is not None:
+                x_reshaped = tf.reshape(x, (1, x.shape[0], x.shape[1], x.shape[2]))
+                x_repeated = tf.tile(x_reshaped, [self.n_consistency_samples, 1, 1, 1])
+                conditions = self.summary_net(x_repeated)
+            else:
+                x_reshaped = tf.reshape(x, (1, x.shape[0], x.shape[1]))
+                x_repeated = tf.tile(x_reshaped, [self.n_consistency_samples, 1, 1])
+                conditions = x_repeated
 
-            # theta shape: n_consistency_samples, data_size, data_dim
+            # theta shape: n_consistency_samples, n_datasets, summary_dim/data_dim
             theta = tf.stop_gradient(
                 self.inference_net.inverse(z, conditions, training=False)
             )
@@ -82,19 +86,24 @@ class AmortizedPosteriorSC(AmortizedPosterior):
                 clip_value_max=self.theta_clip_value_max,
             )
 
-            # log_prior is log(p(theta)) with shape n_consistency_samples, data_size
+            # log_prior is log(p(theta)) with shape n_consistency_samples, n_datasets
             log_prior = self.prior.log_prob(theta)
 
-            # log_lik is log(p(y | theta)) with shape n_consistency_samples, data_size
-            log_lik = self.simulator.log_prob(theta, conditions)
+            # log_lik is log(p(y | theta)) with shape n_consistency_samples, n_datasets
+            if self.summary_net is not None:
+                log_lik = self.simulator.log_prob(tf.expand_dims(theta, 2), x_repeated)
+                log_lik = tf.math.reduce_sum(log_lik, axis=-1)
+            else:
+                log_lik = self.simulator.log_prob(theta, x_repeated)
 
-            sc_input_dict = {
-                "parameters": theta,
-                "direct_conditions": conditions,
-            }
+            if self.summary_net is not None:
+                sc_input_dict = {"parameters": theta, "summary_conditions": x_repeated}
+            else:
+                sc_input_dict = {"parameters": theta, "direct_conditions": x_repeated}
             log_post = self.log_posterior(sc_input_dict, to_numpy=False)
 
             # marginal likelihood p(y) = p(theta) * p(y | theta) / p(theta | y)
+            # shape: n_consistency_samples, n_datasets
             log_ml = log_prior + log_lik - log_post
 
             # shape: data_size
