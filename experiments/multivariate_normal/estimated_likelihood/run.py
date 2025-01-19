@@ -150,7 +150,7 @@ def posterior_metric_plot():
             title=titles[i],
         )
 
-    fig.supxlabel("data location\n\n", fontsize=16)
+    fig.supxlabel("observed data location\n\n", fontsize=16)
 
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(
