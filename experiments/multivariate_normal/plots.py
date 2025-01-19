@@ -38,7 +38,7 @@ def reference_scatter(
             no_sc_posterior[:, 0],
             no_sc_posterior[:, 1],
             label="no_sc_posterior",
-            s=10,
+            s=7,
             color="grey",
             zorder=0,
         )
