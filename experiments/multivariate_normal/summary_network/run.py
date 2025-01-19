@@ -125,7 +125,7 @@ def posterior_metric_plot():
     fig, axes = plt.subplots(1, 3, figsize=(14, 4))
     axes = axes.flatten()
 
-    titles = [r"$\mu$-bias", r"$\sigma$-bias", r"distance"]
+    titles = [r"$\mu$-bias", r"$\sigma$-bias", r"posterior distance"]
     ylabels = [
         r"$\mu_{\text{est.}} - \mu_{\text{true}}$",
         r"$\sigma_{\text{est.}} - \sigma_{\text{true}}$",

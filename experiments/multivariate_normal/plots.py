@@ -61,7 +61,7 @@ def comparison_lines(
         labels = [i for i in range(len(y_values))]
 
     if colors is None:
-        colors = [None for i in range(len(y_values))]
+        colors = [None for _ in range(len(y_values))]
 
     if linestyles is None:
         linestyles = ["solid" for _ in range(len(y_values))]
