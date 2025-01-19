@@ -84,14 +84,14 @@ def posterior_metrics():
     for summary_idx, with_summary_net in enumerate([True, False]):
         for replication in range(10):
             trainer = train_model(with_summary_net, replication, rerun=False)
-            for location in range(12):
-                l = [[location] * 10] if with_summary_net else [location] * 10
-                mean, std = posterior_bias(trainer, l)
-                mmd = posterior_mmd(trainer, l)
+            for location_ in range(12):
+                location = [[location_] * 10] if with_summary_net else [location_] * 10
+                mean, std = posterior_bias(trainer, location)
+                mmd = posterior_mmd(trainer, location)
 
-                metrics[0, summary_idx, location, replication] = mean[0]
-                metrics[1, summary_idx, location, replication] = std[0]
-                metrics[2, summary_idx, location, replication] = mmd
+                metrics[0, summary_idx, location_, replication] = mean[0]
+                metrics[1, summary_idx, location_, replication] = std[0]
+                metrics[2, summary_idx, location_, replication] = mmd
 
     return metrics
 
@@ -107,13 +107,14 @@ def posterior_metrics_no_sc():
     for summary_idx, with_summary_net in enumerate([True, False]):
         for replication in range(10):
             trainer = train_model_no_sc(with_summary_net, replication, rerun=False)
-            for location in range(12):
-                mean, std = posterior_bias(trainer, [[location] * 10] * 10)
-                mmd = posterior_mmd(trainer, [[location] * 10] * 10)
+            for location_ in range(12):
+                location = [[location_] * 10] if with_summary_net else [location_] * 10
+                mean, std = posterior_bias(trainer, location)
+                mmd = posterior_mmd(trainer, location)
 
-                metrics[0, summary_idx, location, replication] = mean[0]
-                metrics[1, summary_idx, location, replication] = std[0]
-                metrics[2, summary_idx, location, replication] = mmd
+                metrics[0, summary_idx, location_, replication] = mean[0]
+                metrics[1, summary_idx, location_, replication] = std[0]
+                metrics[2, summary_idx, location_, replication] = mmd
 
     return metrics
 
