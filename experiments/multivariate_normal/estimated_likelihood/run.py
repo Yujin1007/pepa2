@@ -122,7 +122,7 @@ def posterior_metrics_no_sc():
 def posterior_metric_plot():
     metrics = posterior_metrics()
 
-    fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.2))
     axes = axes.flatten()
 
     titles = [r"$\mu$-bias", r"$\sigma$-bias", r"posterior distance"]
@@ -150,10 +150,10 @@ def posterior_metric_plot():
             title=titles[i],
         )
 
-    fig.supxlabel("observed data location\n\n", fontsize=16)
+    fig.supxlabel("\n", fontsize=16)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(
+    legend = fig.legend(
         handles,
         labels,
         loc="lower right",
@@ -164,77 +164,11 @@ def posterior_metric_plot():
         bbox_to_anchor=(1, 0),
         frameon=False,
     )
-
+    legend.get_title().set_position((-200, -23))
+    fig.suptitle("Estimated likelihood", fontsize=22, x=0, ha="left")
     fig.tight_layout()
 
     path = Path(__file__).parents[0] / "plots" / "posterior_metric_plot.pdf"
-    fig.savefig(path)
-
-    return fig
-
-
-def posterior_scatter_plot():
-    trainer = train_model(True, 0, rerun=False)
-    trainer_no_sc = train_model_no_sc(True, 0, rerun=False)
-
-    fig, axes = plt.subplots(nrows=3, ncols=4, sharex=True, sharey=True)
-    axes = axes.flatten()
-
-    # scatter plots
-    for i, ax in enumerate(axes):
-        input_dict = {
-            "parameters": np.array([[0.0] * 10], dtype=np.float32),
-            "direct_conditions": np.array([[i] * 10], dtype=np.float32),
-            "conditions": np.array([[0.0] * 10], dtype=np.float32),
-            "observables": np.array([[i] * 10], dtype=np.float32),
-        }
-        posterior_draws = trainer.amortizer.sample(
-            input_dict, n_lik_samples=100, n_post_samples=100
-        )["posterior_samples"]
-        accurate_draws = analytic_posterior_draws(
-            [i] * 10,
-            prior_mean=[0.0] * 10,
-            prior_std=[1.0] * 10,
-            y_std=None,
-            n_samples=100,
-        )
-        no_sc_posterior = trainer_no_sc.amortizer.sample(
-            input_dict, n_lik_samples=100, n_post_samples=100
-        )["posterior_samples"]
-
-        axes[i] = reference_scatter(
-            ax,
-            posterior_draws,
-            accurate_draws,
-            no_sc_posterior=no_sc_posterior,
-            title=f"μ={i}",
-        )
-
-    # legend
-    handles = [
-        Patch(color="#052744", label="NPE + SC"),
-        Patch(color="grey", label="NPE only"),
-        Patch(color="#adcae6", label="reference"),
-    ]
-
-    fig.legend(
-        handles=handles,
-        loc="lower right",
-        frameon=False,
-        ncol=3,
-        bbox_to_anchor=(1, 0.0),
-    )
-
-    # labels
-    subxlabel = fig.supxlabel("dimension 1\n\n")
-    subxlabel.set_y(0.05)
-
-    fig.supylabel("dimension 2")
-
-    fig.tight_layout()
-
-    path = Path(__file__).parents[0] / "plots" / "posterior_scatter.pdf"
-
     fig.savefig(path)
 
     return fig

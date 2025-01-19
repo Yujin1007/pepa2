@@ -122,7 +122,7 @@ def posterior_metrics_no_sc():
 def posterior_metric_plot():
     metrics = posterior_metrics()
 
-    fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.2))
     axes = axes.flatten()
 
     titles = [r"$\mu$-bias", r"$\sigma$-bias", r"posterior distance"]
@@ -150,10 +150,10 @@ def posterior_metric_plot():
             title=titles[i],
         )
 
-    fig.supxlabel("observed data location\n\n", fontsize=16)
+    fig.supxlabel("\n", fontsize=16)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(
+    legend = fig.legend(
         handles,
         labels,
         loc="lower right",
@@ -164,7 +164,8 @@ def posterior_metric_plot():
         bbox_to_anchor=(1, 0),
         frameon=False,
     )
-
+    legend.get_title().set_position((-200, -23))
+    fig.suptitle("Summary network", fontsize=22, x=0, ha="left")
     fig.tight_layout()
 
     path = Path(__file__).parents[0] / "plots" / "posterior_metric_plot.pdf"

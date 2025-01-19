@@ -73,6 +73,7 @@ def comparison_lines(
     ax.spines["right"].set_visible(False)
 
     ax.set_ylabel(ylabel, fontsize=18)
+    ax.set_xlabel("observed data location", fontsize=16)
     ax.set_title(title, fontsize=18)
     ax.tick_params(axis="both", labelsize=14)
 
@@ -90,5 +91,7 @@ def comparison_lines(
             linestyle=linestyles[i],
             color=colors[i],
         )
+
+    ax.axhline(0, linestyle="dotted", color="black")
 
     return ax

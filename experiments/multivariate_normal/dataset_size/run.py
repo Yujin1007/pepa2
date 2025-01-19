@@ -105,7 +105,7 @@ def posterior_metrics_no_sc():
 def posterior_metric_plot():
     metrics = posterior_metrics()
 
-    fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.2))
     axes = axes.flatten()
 
     titles = [r"$\mu$-bias", r"$\sigma$-bias", r"posterior distance"]
@@ -148,6 +148,7 @@ def posterior_metric_plot():
         frameon=False,
     )
 
+    fig.suptitle("Dataset size", fontsize=22, x=0, ha="left")
     fig.tight_layout()
 
     path = Path(__file__).parents[0] / "plots" / "posterior_metric_plot.pdf"
