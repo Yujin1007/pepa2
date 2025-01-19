@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 import tensorflow_probability as tfp
+import tensorflow as tf
 from bayesflow.simulation import GenerativeModel
 
 
@@ -46,16 +47,22 @@ class SimulatorWithLogProb:
         if self.with_summary_network:
             # np.sqrt(10) to account for 10 observations vs. 1
             return self.rng.normal(
-                size=(10, len(theta)), loc=theta, scale=self.scale * np.sqrt(10)
+                size=(10, len(theta)), loc=theta, scale=self.scale * tf.sqrt(10.0)
             )
         else:
             return self.rng.normal(loc=theta, scale=self.scale)
 
     def log_prob(self, theta, x):
-        dist = tfp.distributions.Independent(
-            tfp.distributions.Normal(loc=theta, scale=self.scale),
-            reinterpreted_batch_ndims=1,
-        )
+        if self.with_summary_network:
+            dist = tfp.distributions.Independent(
+                tfp.distributions.Normal(loc=theta, scale=self.scale * tf.sqrt(10.0)),
+                reinterpreted_batch_ndims=1,
+            )
+        else:
+            dist = tfp.distributions.Independent(
+                tfp.distributions.Normal(loc=theta, scale=self.scale),
+                reinterpreted_batch_ndims=1,
+            )
 
         return dist.log_prob(x)
 
