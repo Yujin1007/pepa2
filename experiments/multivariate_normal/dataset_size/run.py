@@ -133,10 +133,10 @@ def posterior_metric_plot():
             title=titles[i],
         )
 
-    fig.supxlabel("observed data location\n\n", fontsize=16)
+    fig.supxlabel("\n", fontsize=16)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(
+    legend = fig.legend(
         handles,
         labels,
         loc="lower right",
@@ -147,7 +147,7 @@ def posterior_metric_plot():
         bbox_to_anchor=(1, 0),
         frameon=False,
     )
-
+    legend.get_title().set_position((-230, -23))
     fig.suptitle("Dataset size", fontsize=22, x=0, ha="left")
     fig.tight_layout()
 

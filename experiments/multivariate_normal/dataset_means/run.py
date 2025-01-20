@@ -158,7 +158,7 @@ def posterior_metric_plot():
         frameon=False,
     )
     legend.get_title().set_position((-280, -23))
-    fig.suptitle("Dataset means", fontsize=22, x=0, ha="left")
+    fig.suptitle("Dataset mean", fontsize=22, x=0, ha="left")
     fig.tight_layout()
 
     path = Path(__file__).parents[0] / "plots" / "posterior_metric_plot.pdf"

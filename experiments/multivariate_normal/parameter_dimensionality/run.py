@@ -144,12 +144,13 @@ def posterior_metric_plot():
         loc="lower right",
         ncol=3,
         fontsize=16,
-        title="Dimension",
+        title="Parameter dimensionality",
         title_fontsize=16,
         bbox_to_anchor=(1, 0),
         frameon=False,
     )
-    legend.get_title().set_position((-200, -23))
+    legend.get_title().set_position((-250, -23))
+    fig.suptitle("Parameter dimensionality", fontsize=22, x=0, ha="left")
     fig.tight_layout()
 
     path = Path(__file__).parents[0] / "plots" / "posterior_metric_plot.pdf"
