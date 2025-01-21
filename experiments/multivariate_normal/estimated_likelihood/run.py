@@ -82,7 +82,7 @@ def posterior_metrics():
     metrics = np.zeros((3, 2, 12, 10))
 
     for likelihood_idx, estimated_likelihood in enumerate([True, False]):
-        for replication in range(3):
+        for replication in range(10):
             trainer = train_model(estimated_likelihood, replication, rerun=False)
             for location in range(12):
                 location_ = np.random.normal(loc=[location] * 10, scale=0.1)
@@ -105,7 +105,7 @@ def posterior_metrics_no_sc():
     metrics = np.zeros((3, 2, 12, 10))
 
     for likelihood_idx, estimated_likelihood in enumerate([True, False]):
-        for replication in range(3):
+        for replication in range(10):
             trainer = train_model_no_sc(estimated_likelihood, replication, rerun=False)
             for location in range(12):
                 location_ = np.random.normal(loc=[location] * 10, scale=0.1)
@@ -126,7 +126,7 @@ def posterior_metric_plot():
     fig, axes = plt.subplots(1, 3, figsize=(14, 5))
     axes = axes.flatten()
 
-    titles = [r"$\mu$-bias", r"$\sigma$-bias", r"posterior distance"]
+    titles = ["posterior mean bias", "posterior SD bias", r"posterior distance"]
     ylabels = [
         r"$\mu_{\text{est.}} - \mu_{\text{true}}$",
         r"$\sigma_{\text{est.}} - \sigma_{\text{true}}$",
@@ -158,6 +158,9 @@ def posterior_metric_plot():
             title=titles[i],
         )
 
+    axes[1].axhline(-1 / np.sqrt(2), linestyle="dotted", color="black")
+    axes[1].text(-0.3, -1 / np.sqrt(2) + 0.05, r"$\sigma_{\text{est}}=0$", fontsize=14)
+
     fig.supxlabel("\n\n\n", fontsize=16)
 
     handles, labels = axes[0].get_legend_handles_labels()
@@ -184,7 +187,7 @@ def posterior_metric_plot():
 
 if __name__ == "__main__":
     for estimated_likelihood in [True, False]:
-        for replication in range(3):
+        for replication in range(10):
             train_model(estimated_likelihood, replication, rerun=False)
             train_model_no_sc(estimated_likelihood, replication, rerun=False)
 

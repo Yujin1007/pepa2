@@ -115,7 +115,7 @@ def posterior_metric_plot():
     fig, axes = plt.subplots(1, 3, figsize=(14, 5))
     axes = axes.flatten()
 
-    titles = [r"$\mu$-bias", r"$\sigma$-bias", r"posterior distance"]
+    titles = ["posterior mean bias", "posterior SD bias", r"posterior distance"]
     ylabels = [
         r"$\mu_{\text{est.}} - \mu_{\text{true}}$",
         r"$\sigma_{\text{est.}} - \sigma_{\text{true}}$",
@@ -151,6 +151,9 @@ def posterior_metric_plot():
             title=titles[i],
         )
 
+    axes[1].axhline(-1 / np.sqrt(2), linestyle="dotted", color="black")
+    axes[1].text(-0.3, -1 / np.sqrt(2) + 0.05, r"$\sigma_{\text{est}}=0$", fontsize=14)
+
     fig.supxlabel("\n\n\n", fontsize=16)
 
     handles, labels = axes[0].get_legend_handles_labels()
@@ -166,7 +169,7 @@ def posterior_metric_plot():
         frameon=False,
     )
     legend.get_title().set_position((-340, -23))
-    fig.suptitle("Dataset mean", fontsize=22, x=0, ha="left")
+    fig.suptitle("Mean of the unlabeled training data", fontsize=22, x=0, ha="left")
     fig.tight_layout()
 
     path = Path(__file__).parents[0] / "plots" / "posterior_metric_plot.pdf"

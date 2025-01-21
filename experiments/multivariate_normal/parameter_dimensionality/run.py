@@ -113,7 +113,7 @@ def posterior_metric_plot():
     fig, axes = plt.subplots(1, 3, figsize=(14, 5))
     axes = axes.flatten()
 
-    titles = [r"$\mu$-bias", r"$\sigma$-bias", r"posterior distance"]
+    titles = ["posterior mean bias", "posterior SD bias", r"posterior distance"]
     ylabels = [
         r"$\mu_{\text{est.}} - \mu_{\text{true}}$",
         r"$\sigma_{\text{est.}} - \sigma_{\text{true}}$",
@@ -146,6 +146,9 @@ def posterior_metric_plot():
             ylabel=ylabels[i],
             title=titles[i],
         )
+
+    axes[1].axhline(-1 / np.sqrt(2), linestyle="dotted", color="black")
+    axes[1].text(-0.3, -1 / np.sqrt(2) + 0.05, r"$\sigma_{\text{est}}=0$", fontsize=14)
 
     fig.supxlabel("\n\n\n", fontsize=16)
 
