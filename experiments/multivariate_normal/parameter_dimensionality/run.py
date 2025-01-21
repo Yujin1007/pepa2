@@ -202,9 +202,9 @@ def posterior_scatter_plot():
 
     # legend
     handles = [
-        Patch(color="#052744", label="NPE + SC"),
-        Patch(color="grey", label="NPE only"),
-        Patch(color="#adcae6", label="reference"),
+        Patch(color="#001842", label="NPE + SC"),
+        Patch(color="#7b001b", label="NPE only"),
+        Patch(color="grey", label="reference"),
     ]
 
     fig.legend(

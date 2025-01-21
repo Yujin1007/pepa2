@@ -20,7 +20,8 @@ def reference_scatter(
         accurate_posterior[:, 0],
         accurate_posterior[:, 1],
         label=accurate_label,
-        color="#adcae6",
+        color="grey",
+        alpha=0.8,
         s=0.5,
     )
 
@@ -28,7 +29,7 @@ def reference_scatter(
         posterior_draws[:, 0],
         posterior_draws[:, 1],
         label=posterior_label,
-        color="#052744",
+        color="#001842",
         alpha=0.8,
         s=0.5,
     )
@@ -38,8 +39,9 @@ def reference_scatter(
             no_sc_posterior[:, 0],
             no_sc_posterior[:, 1],
             label="no_sc_posterior",
-            s=7,
-            color="grey",
+            s=1,
+            alpha=0.8,
+            color="#b33b4b",
             zorder=0,
         )
 
