@@ -72,8 +72,9 @@ def posterior_metrics():
         for replication in range(10):
             trainer = train_model(dataset_size, replication, rerun=False)
             for location in range(12):
-                mean, std = posterior_bias(trainer, [location] * 10)
-                mmd = posterior_mmd(trainer, [location] * 10)
+                location_ = np.random.normal(loc=[location] * 10, scale=0.1)
+                mean, std = posterior_bias(trainer, location_)
+                mmd = posterior_mmd(trainer, location_)
 
                 metrics[0, dataset_size_idx, location, replication] = mean[0]
                 metrics[1, dataset_size_idx, location, replication] = std[0]
@@ -92,8 +93,9 @@ def posterior_metrics_no_sc():
     for replication in range(10):
         trainer = train_model_no_sc(10, replication, rerun=False)
         for location in range(12):
-            mean, std = posterior_bias(trainer, [location] * 10)
-            mmd = posterior_mmd(trainer, [location] * 10)
+            location_ = np.random.normal(loc=[location] * 10, scale=0.1)
+            mean, std = posterior_bias(trainer, location_)
+            mmd = posterior_mmd(trainer, location_)
 
             metrics[0, location, replication] = mean[0]
             metrics[1, location, replication] = std[0]

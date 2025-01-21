@@ -1,11 +1,9 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from matplotlib.patches import Patch
 import numpy as np
 from experiments.multivariate_normal import network_config as analytic_likelihood
 from experiments.multivariate_normal.accurate_posterior import (
-    analytic_posterior_draws,
     posterior_bias,
     posterior_mmd,
 )
@@ -15,7 +13,7 @@ from experiments.multivariate_normal.estimated_likelihood.network_config import 
     get_trainer,
     get_trainer_no_sc,
 )
-from experiments.multivariate_normal.plots import reference_scatter, comparison_lines
+from experiments.multivariate_normal.plots import comparison_lines
 from src.self_consistency_real.utils import delete_checkpoints
 
 
@@ -84,11 +82,12 @@ def posterior_metrics():
     metrics = np.zeros((3, 2, 12, 10))
 
     for likelihood_idx, estimated_likelihood in enumerate([True, False]):
-        for replication in range(10):
+        for replication in range(3):
             trainer = train_model(estimated_likelihood, replication, rerun=False)
             for location in range(12):
-                mean, std = posterior_bias(trainer, [location] * 10)
-                mmd = posterior_mmd(trainer, [location] * 10)
+                location_ = np.random.normal(loc=[location] * 10, scale=0.1)
+                mean, std = posterior_bias(trainer, location_)
+                mmd = posterior_mmd(trainer, location_)
 
                 metrics[0, likelihood_idx, location, replication] = mean[0]
                 metrics[1, likelihood_idx, location, replication] = std[0]
@@ -106,11 +105,12 @@ def posterior_metrics_no_sc():
     metrics = np.zeros((3, 2, 12, 10))
 
     for likelihood_idx, estimated_likelihood in enumerate([True, False]):
-        for replication in range(10):
+        for replication in range(3):
             trainer = train_model_no_sc(estimated_likelihood, replication, rerun=False)
             for location in range(12):
-                mean, std = posterior_bias(trainer, [location] * 10)
-                mmd = posterior_mmd(trainer, [location] * 10)
+                location_ = np.random.normal(loc=[location] * 10, scale=0.1)
+                mean, std = posterior_bias(trainer, location_)
+                mmd = posterior_mmd(trainer, location_)
 
                 metrics[0, likelihood_idx, location, replication] = mean[0]
                 metrics[1, likelihood_idx, location, replication] = std[0]
@@ -184,7 +184,7 @@ def posterior_metric_plot():
 
 if __name__ == "__main__":
     for estimated_likelihood in [True, False]:
-        for replication in range(10):
+        for replication in range(3):
             train_model(estimated_likelihood, replication, rerun=False)
             train_model_no_sc(estimated_likelihood, replication, rerun=False)
 

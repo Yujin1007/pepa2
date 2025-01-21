@@ -84,14 +84,17 @@ def posterior_metrics():
     for summary_idx, with_summary_net in enumerate([True, False]):
         for replication in range(10):
             trainer = train_model(with_summary_net, replication, rerun=False)
-            for location_ in range(12):
-                location = [[location_] * 10] if with_summary_net else [location_] * 10
-                mean, std = posterior_bias(trainer, location)
-                mmd = posterior_mmd(trainer, location)
+            for location in range(12):
+                if with_summary_net:
+                    location_ = [np.random.normal(loc=[location] * 10, scale=0.1)]
+                else:
+                    location_ = np.random.normal(loc=[location] * 10)
+                mean, std = posterior_bias(trainer, location_)
+                mmd = posterior_mmd(trainer, location_)
 
-                metrics[0, summary_idx, location_, replication] = mean[0]
-                metrics[1, summary_idx, location_, replication] = std[0]
-                metrics[2, summary_idx, location_, replication] = mmd
+                metrics[0, summary_idx, location, replication] = mean[0]
+                metrics[1, summary_idx, location, replication] = std[0]
+                metrics[2, summary_idx, location, replication] = mmd
 
     return metrics
 
@@ -107,14 +110,17 @@ def posterior_metrics_no_sc():
     for summary_idx, with_summary_net in enumerate([True, False]):
         for replication in range(10):
             trainer = train_model_no_sc(with_summary_net, replication, rerun=False)
-            for location_ in range(12):
-                location = [[location_] * 10] if with_summary_net else [location_] * 10
-                mean, std = posterior_bias(trainer, location)
-                mmd = posterior_mmd(trainer, location)
+            for location in range(12):
+                if with_summary_net:
+                    location_ = [np.random.normal(loc=[location] * 10, scale=0.1)]
+                else:
+                    location_ = np.random.normal(loc=[location] * 10)
+                mean, std = posterior_bias(trainer, location_)
+                mmd = posterior_mmd(trainer, location_)
 
-                metrics[0, summary_idx, location_, replication] = mean[0]
-                metrics[1, summary_idx, location_, replication] = std[0]
-                metrics[2, summary_idx, location_, replication] = mmd
+                metrics[0, summary_idx, location, replication] = mean[0]
+                metrics[1, summary_idx, location, replication] = std[0]
+                metrics[2, summary_idx, location, replication] = mmd
 
     return metrics
 
@@ -146,9 +152,6 @@ def posterior_metric_plot():
         stds_no_sc = [np.std(metrics_no_sc[i, idx, :, :], axis=-1) for idx in range(2)]
         stds = [val for pair in zip(stds_sc, stds_no_sc) for val in pair]
 
-        # means = [np.mean(metrics[i, idx, :, :], axis=-1) for idx in range(2)]
-        # stds = [np.std(metrics[i, idx, :, :], axis=-1) for idx in range(2)]
-        #
         axes[i] = comparison_lines(
             ax,
             means,
