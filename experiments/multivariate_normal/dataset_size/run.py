@@ -104,8 +104,9 @@ def posterior_metrics_no_sc():
 
 def posterior_metric_plot():
     metrics = posterior_metrics()
+    metrics_no_sc = posterior_metrics_no_sc()
 
-    fig, axes = plt.subplots(1, 3, figsize=(14, 4.2))
+    fig, axes = plt.subplots(1, 3, figsize=(14, 5))
     axes = axes.flatten()
 
     titles = [r"$\mu$-bias", r"$\sigma$-bias", r"posterior distance"]
@@ -114,40 +115,44 @@ def posterior_metric_plot():
         r"$\sigma_{\text{est.}} - \sigma_{\text{true}}$",
         "MMD",
     ]
-    labels = ["1", "4", "32"]
-    offsets = [-0.2, 0, 0.2]
+    labels = ["0 (no SC)", "1", "4", "32"]
+    offsets = [0, -0.2, 0, 0.2]
 
     for i, ax in enumerate(axes):
-        means = [np.mean(metrics[i, dim_idx, :, :], axis=-1) for dim_idx in range(3)]
-        stds = [np.std(metrics[i, dim_idx, :, :], axis=-1) for dim_idx in range(3)]
+        means = [np.mean(metrics_no_sc[i, :, :], axis=-1)] + [
+            np.mean(metrics[i, dim_idx, :, :], axis=-1) for dim_idx in range(3)
+        ]
+        stds = [np.std(metrics_no_sc[i, :, :], axis=-1)] + [
+            np.std(metrics[i, dim_idx, :, :], axis=-1) for dim_idx in range(3)
+        ]
 
         axes[i] = comparison_lines(
             ax,
             means,
             stds,
-            linestyles=[":", "-.", "--"],
-            colors=["#aebac5", "#648198", "#052744"],
+            linestyles=["solid", ":", "-.", "--"],
+            colors=["#7b001b", "#96b7d6", "#2a63ab", "#001842"],
             offsets=offsets,
             labels=labels,
             ylabel=ylabels[i],
             title=titles[i],
         )
 
-    fig.supxlabel("\n", fontsize=16)
+    fig.supxlabel("\n\n\n", fontsize=16)
 
     handles, labels = axes[0].get_legend_handles_labels()
     legend = fig.legend(
         handles,
         labels,
         loc="lower right",
-        ncol=3,
+        ncol=4,
         fontsize=16,
         title="dataset size",
         title_fontsize=16,
         bbox_to_anchor=(1, 0),
         frameon=False,
     )
-    legend.get_title().set_position((-230, -23))
+    legend.get_title().set_position((-270, -23))
     fig.suptitle("Dataset size", fontsize=22, x=0, ha="left")
     fig.tight_layout()
 

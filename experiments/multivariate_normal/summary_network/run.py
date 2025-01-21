@@ -121,8 +121,9 @@ def posterior_metrics_no_sc():
 
 def posterior_metric_plot():
     metrics = posterior_metrics()
+    metrics_no_sc = posterior_metrics_no_sc()
 
-    fig, axes = plt.subplots(1, 3, figsize=(14, 4.2))
+    fig, axes = plt.subplots(1, 3, figsize=(14, 5))
     axes = axes.flatten()
 
     titles = [r"$\mu$-bias", r"$\sigma$-bias", r"posterior distance"]
@@ -131,40 +132,50 @@ def posterior_metric_plot():
         r"$\sigma_{\text{est.}} - \sigma_{\text{true}}$",
         "MMD",
     ]
-    labels = ["with", "without"]
-    offsets = [-0.1, 0.1]
+    labels = ["with", "with (no SC)", "without", "without (no SC)"]
+    offsets = [-0.1, -0.1, 0.1, 0.1]
 
     for i, ax in enumerate(axes):
-        means = [np.mean(metrics[i, idx, :, :], axis=-1) for idx in range(2)]
-        stds = [np.std(metrics[i, idx, :, :], axis=-1) for idx in range(2)]
+        means_sc = [np.mean(metrics[i, idx, :, :], axis=-1) for idx in range(2)]
+        means_no_sc = [
+            np.mean(metrics_no_sc[i, idx, :, :], axis=-1) for idx in range(2)
+        ]
+        means = [val for pair in zip(means_sc, means_no_sc) for val in pair]
 
+        stds_sc = [np.std(metrics[i, idx, :, :], axis=-1) for idx in range(2)]
+        stds_no_sc = [np.std(metrics_no_sc[i, idx, :, :], axis=-1) for idx in range(2)]
+        stds = [val for pair in zip(stds_sc, stds_no_sc) for val in pair]
+
+        # means = [np.mean(metrics[i, idx, :, :], axis=-1) for idx in range(2)]
+        # stds = [np.std(metrics[i, idx, :, :], axis=-1) for idx in range(2)]
+        #
         axes[i] = comparison_lines(
             ax,
             means,
             stds,
-            linestyles=[":", "-."],
-            colors=["#aebac5", "#052744"],
+            linestyles=[":", ":", "-.", "-."],
+            colors=["#96b7d6", "#ffacac", "#052744", "#7b001b"],
             offsets=offsets,
             labels=labels,
             ylabel=ylabels[i],
             title=titles[i],
         )
 
-    fig.supxlabel("\n", fontsize=16)
+    fig.supxlabel("\n\n\n", fontsize=16)
 
     handles, labels = axes[0].get_legend_handles_labels()
     legend = fig.legend(
         handles,
         labels,
         loc="lower right",
-        ncol=3,
+        ncol=2,
         fontsize=16,
         title="summary network",
         title_fontsize=16,
         bbox_to_anchor=(1, 0),
         frameon=False,
     )
-    legend.get_title().set_position((-200, -23))
+    legend.get_title().set_position((-270, -34))
     fig.suptitle("Summary network", fontsize=22, x=0, ha="left")
     fig.tight_layout()
 

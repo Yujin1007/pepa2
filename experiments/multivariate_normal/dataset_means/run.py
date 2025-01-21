@@ -108,8 +108,9 @@ def posterior_metrics_no_sc():
 
 def posterior_metric_plot():
     metrics = posterior_metrics()
+    metrics_no_sc = posterior_metrics_no_sc()
 
-    fig, axes = plt.subplots(1, 3, figsize=(14, 4.2))
+    fig, axes = plt.subplots(1, 3, figsize=(14, 5))
     axes = axes.flatten()
 
     titles = [r"$\mu$-bias", r"$\sigma$-bias", r"posterior distance"]
@@ -118,46 +119,51 @@ def posterior_metric_plot():
         r"$\sigma_{\text{est.}} - \sigma_{\text{true}}$",
         "MMD",
     ]
-    labels = ["0", "1", "2", "3", "5"]
-    offsets = [0] * 5
+    labels = ["no SC", "0", "1", "2", "3", "5"]
+    offsets = [-0.2] + [0] * 5
 
     for i, ax in enumerate(axes):
-        means = [np.mean(metrics[i, mean_idx, :, :], axis=-1) for mean_idx in range(5)]
-        stds = [np.std(metrics[i, mean_idx, :, :], axis=-1) for mean_idx in range(5)]
+        means = [np.mean(metrics_no_sc[i, 1, :, :], axis=-1)] + [
+            np.mean(metrics[i, mean_idx, :, :], axis=-1) for mean_idx in range(5)
+        ]
+        stds = [np.std(metrics_no_sc[i, 1, :, :], axis=-1)] + [
+            np.std(metrics[i, mean_idx, :, :], axis=-1) for mean_idx in range(5)
+        ]
 
         axes[i] = comparison_lines(
             ax,
             means,
             stds,
             linestyles=[
+                "solid",
                 (0, (1, 5)),
                 (0, (1, 1)),
                 (0, (3, 5, 1, 5)),
                 (0, (5, 5)),
                 "solid",
             ],
-            colors=["#d1c7e1", "#a5a6d9", "#7788c0", "#4b4c9b", "#052744"],
+            colors=["#7b001b", "grey", "#a5a6d9", "#7788c0", "#4b4c9b", "#052744"],
             offsets=offsets,
             labels=labels,
             ylabel=ylabels[i],
             title=titles[i],
         )
 
-    fig.supxlabel("\n", fontsize=16)
+    fig.supxlabel("\n\n\n", fontsize=16)
 
     handles, labels = axes[0].get_legend_handles_labels()
     legend = fig.legend(
         handles,
         labels,
         loc="lower right",
-        ncol=5,
+        ncol=6,
         fontsize=16,
         title="dataset mean",
         title_fontsize=16,
         bbox_to_anchor=(1, 0),
         frameon=False,
     )
-    legend.get_title().set_position((-280, -23))
+    legend.get_title().set_position((-340, -23))
     fig.suptitle("Dataset mean", fontsize=22, x=0, ha="left")
     fig.tight_layout()
 

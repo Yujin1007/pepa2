@@ -106,8 +106,9 @@ def posterior_metrics_no_sc():
 
 def posterior_metric_plot():
     metrics = posterior_metrics()
+    metrics_no_sc = posterior_metrics_no_sc()
 
-    fig, axes = plt.subplots(1, 3, figsize=(14, 4.2))
+    fig, axes = plt.subplots(1, 3, figsize=(14, 5))
     axes = axes.flatten()
 
     titles = [r"$\mu$-bias", r"$\sigma$-bias", r"posterior distance"]
@@ -116,26 +117,35 @@ def posterior_metric_plot():
         r"$\sigma_{\text{est.}} - \sigma_{\text{true}}$",
         "MMD",
     ]
-    labels = ["2", "10", "100"]
-    offsets = [-0.2, 0, 0.2, 0]
+    labels = ["2", "2 (no SC)", "10", "10 (no SC)", "100", "100 (no SC)"]
+    offsets = [-0.1, -0.1, 0, 0, 0.1, 0.1]
 
     for i, ax in enumerate(axes):
-        means = [np.mean(metrics[i, dim_idx, :, :], axis=-1) for dim_idx in range(3)]
-        stds = [np.std(metrics[i, dim_idx, :, :], axis=-1) for dim_idx in range(3)]
+        means_sc = [np.mean(metrics[i, dim_idx, :, :], axis=-1) for dim_idx in range(3)]
+        means_no_sc = [
+            np.mean(metrics_no_sc[i, dim_idx, :, :], axis=-1) for dim_idx in range(3)
+        ]
+        means = [val for pair in zip(means_sc, means_no_sc) for val in pair]
+
+        stds_sc = [np.std(metrics[i, dim_idx, :, :], axis=-1) for dim_idx in range(3)]
+        stds_no_sc = [
+            np.std(metrics_no_sc[i, dim_idx, :, :], axis=-1) for dim_idx in range(3)
+        ]
+        stds = [val for pair in zip(stds_sc, stds_no_sc) for val in pair]
 
         axes[i] = comparison_lines(
             ax,
             means,
             stds,
-            linestyles=[":", "-.", "--", "solid"],
-            colors=["#aebac5", "#648198", "#052744", "black"],
-            offsets=offsets,
+            linestyles=[":", ":", "-.", "-.", "--", "--"],
+            colors=["#96b7d6", "#ffacac", "#2a63ab", "#b33b4b", "#001842", "#7b001b"],
             labels=labels,
+            offsets=offsets,
             ylabel=ylabels[i],
             title=titles[i],
         )
 
-    fig.supxlabel("\n", fontsize=16)
+    fig.supxlabel("\n\n\n", fontsize=16)
 
     handles, labels = axes[0].get_legend_handles_labels()
     legend = fig.legend(
@@ -149,7 +159,7 @@ def posterior_metric_plot():
         bbox_to_anchor=(1, 0),
         frameon=False,
     )
-    legend.get_title().set_position((-250, -23))
+    legend.get_title().set_position((-350, -34))
     fig.suptitle("Parameter dimensionality", fontsize=22, x=0, ha="left")
     fig.tight_layout()
 
