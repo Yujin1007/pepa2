@@ -1172,6 +1172,7 @@ dependencies = [
     { name = "bayesflow" },
     { name = "cmdstanpy" },
     { name = "matplotlib" },
+    { name = "seaborn" },
 ]
 
 [package.dev-dependencies]
@@ -1186,6 +1187,7 @@ requires-dist = [
     { name = "bayesflow", specifier = ">=1.1.6" },
     { name = "cmdstanpy", specifier = ">=1.2.5" },
     { name = "matplotlib", specifier = ">=3.10.0" },
+    { name = "seaborn", specifier = ">=0.13.2" },
 ]
 
 [package.metadata.requires-dev]

@@ -26,7 +26,7 @@ def get_inference_network(dimension=10):
 
 
 def get_summary_network():
-    network = bf.networks.DeepSet(summary_dim=30)
+    network = bf.networks.SetTransformer(input_dim=10, summary_dim=30)
 
     return network
 

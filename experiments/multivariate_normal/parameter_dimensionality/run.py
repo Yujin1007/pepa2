@@ -1,8 +1,8 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from matplotlib.patches import Patch
 import numpy as np
+from matplotlib.patches import Patch
 
 from experiments.multivariate_normal.accurate_posterior import (
     analytic_posterior_draws,
@@ -14,7 +14,11 @@ from experiments.multivariate_normal.network_config import (
     get_trainer,
     get_trainer_no_sc,
 )
-from experiments.multivariate_normal.plots import reference_scatter, comparison_lines
+from experiments.multivariate_normal.plots import (
+    comparison_lines,
+    reference_contour,
+    reference_scatter,
+)
 from src.self_consistency_real.utils import delete_checkpoints
 
 
@@ -202,13 +206,13 @@ def posterior_scatter_plot():
             posterior_draws,
             accurate_draws,
             no_sc_posterior=no_sc_posterior,
-            title=f"μ={i}",
+            title=r"$\mu_{\text{obs}}$=" + f"{i}",
         )
 
     # legend
     handles = [
-        Patch(color="#001842", label="NPE + SC"),
-        Patch(color="#7b001b", label="NPE only"),
+        Patch(color="#2a63bb", label="NPE + SC"),
+        Patch(color="#b33b4b", label="NPE only"),
         Patch(color="grey", label="reference"),
     ]
 
@@ -229,6 +233,68 @@ def posterior_scatter_plot():
     fig.tight_layout()
 
     path = Path(__file__).parents[0] / "plots" / "posterior_scatter.pdf"
+
+    fig.savefig(path)
+
+    return fig
+
+
+def posterior_contour_plot():
+    trainer = train_model(10, 0, rerun=False)
+    trainer_no_sc = train_model_no_sc(10, 0, rerun=False)
+
+    fig, axes = plt.subplots(nrows=3, ncols=4, sharex=True, sharey=True)
+    axes = axes.flatten()
+
+    # scatter plots
+    for i, ax in enumerate(axes):
+        location = np.random.normal(loc=[i] * 10, scale=0.1)
+        input_dict = {
+            "parameters": np.array([[0.0] * 10], dtype=np.float32),
+            "direct_conditions": np.array([location], dtype=np.float32),
+        }
+        posterior_draws = trainer.amortizer.sample(input_dict, n_samples=2000)
+        accurate_draws = analytic_posterior_draws(
+            location,
+            prior_mean=[0.0] * 10,
+            prior_std=[1.0] * 10,
+            y_std=None,
+            n_samples=2000,
+        )
+        no_sc_posterior = trainer_no_sc.amortizer.sample(input_dict, n_samples=2000)
+
+        axes[i] = reference_contour(
+            ax,
+            posterior_draws,
+            accurate_draws,
+            no_sc_posterior=no_sc_posterior,
+            title=r"$\mu_{\text{obs}}$=" + f"{i}",
+        )
+
+    # legend
+    handles = [
+        Patch(color="#2a63bb", label="NPE + SC"),
+        Patch(color="#b33b4b", label="NPE only"),
+        Patch(color="grey", label="reference"),
+    ]
+
+    fig.legend(
+        handles=handles,
+        loc="lower right",
+        frameon=False,
+        ncol=3,
+        bbox_to_anchor=(1, 0.0),
+    )
+
+    # labels
+    subxlabel = fig.supxlabel("dimension 1\n\n")
+    subxlabel.set_y(0.05)
+
+    fig.supylabel("dimension 2")
+
+    fig.tight_layout()
+
+    path = Path(__file__).parents[0] / "plots" / "posterior_contour.pdf"
 
     fig.savefig(path)
 
