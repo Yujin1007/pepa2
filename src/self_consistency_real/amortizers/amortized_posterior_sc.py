@@ -67,12 +67,9 @@ class AmortizedPosteriorSC(AmortizedPosterior):
             # add a n_consistency_samples dimension as first (0th) index to x
             # conditions shape: n_consistency_samples, n_datasets, summary_dim/data_dim
             if self.summary_net is not None:
-                data_summary = self.summary_net(x)
-                data_summary = tf.expand_dims(data_summary, axis=0)
-                conditions = tf.tile(data_summary, [self.n_consistency_samples, 1, 1])
-
                 x_reshaped = tf.reshape(x, (1, x.shape[0], x.shape[1], x.shape[2]))
                 x_repeated = tf.tile(x_reshaped, [self.n_consistency_samples, 1, 1, 1])
+                conditions = self.summary_net(x_repeated)
             else:
                 x_reshaped = tf.reshape(x, (1, x.shape[0], x.shape[1]))
                 x_repeated = tf.tile(x_reshaped, [self.n_consistency_samples, 1, 1])
@@ -100,16 +97,10 @@ class AmortizedPosteriorSC(AmortizedPosterior):
                 log_lik = self.simulator.log_prob(theta, x_repeated)
 
             if self.summary_net is not None:
-                sc_input_dict = {"parameters": theta, "direct_conditions": conditions}
+                sc_input_dict = {"parameters": theta, "summary_conditions": x_repeated}
             else:
                 sc_input_dict = {"parameters": theta, "direct_conditions": x_repeated}
-
-            # get log_post manually
-            z, log_det_J = self.inference_net.forward(
-                sc_input_dict["parameters"], conditions, training=False
-            )
-
-            log_post = self.latent_dist.log_prob(z) + log_det_J
+            log_post = self.log_posterior(sc_input_dict, to_numpy=False)
 
             # marginal likelihood p(y) = p(theta) * p(y | theta) / p(theta | y)
             # shape: n_consistency_samples, n_datasets
@@ -120,7 +111,6 @@ class AmortizedPosteriorSC(AmortizedPosterior):
 
             # shape: 1
             sc_loss = tf.math.reduce_mean(log_ml_var, axis=-1)
-            # sc_loss = tf.constant(0.0)
         else:
             sc_loss = tf.constant(0.0)
 
