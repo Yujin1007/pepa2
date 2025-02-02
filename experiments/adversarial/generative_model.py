@@ -1,4 +1,8 @@
 import torch
+import numpy as np
+from torch.distributions.gamma import Gamma
+from torch.distributions.normal import Normal
+from torch.distributions.independent import Independent
 from bayesflow.simulation import GenerativeModel
 
 from .hudgkin_huxley import HudgkinHuxleyTask
@@ -25,12 +29,20 @@ class SimulatorWithLogProb:
     def __call__(self, theta):
         simulator = self.task.get_simulator()
 
-        return simulator(torch.tensor(theta)).cpu().numpy()[0]
+        return simulator(torch.tensor(theta)).cpu().numpy()
 
     def log_prob(self, theta, x):
-        dist = self.task.get_loglikelihood_fn()(torch.tensor(theta))
+        if type(theta) is np.ndarray:
+            theta = torch.tensor(theta)
 
-        return dist.log_prob(torch.tensor(x)).cpu().numpy().item()
+        if type(x) is np.ndarray:
+            x = torch.tensor(x)
+
+        theta = theta.numpy()
+        x = x.numpy()
+        dist = self.task.get_loglikelihood_fn()(torch.from_numpy(theta))
+
+        return dist.log_prob(torch.from_numpy(x)).cpu().numpy().item()
 
 
 class PriorWithLogProb:
@@ -38,11 +50,31 @@ class PriorWithLogProb:
         self.task = HudgkinHuxleyTask()
 
     def __call__(self):
-        dist = self.task.get_prior()
+        p_1 = Gamma(2, 0.05).sample()
+        p_2 = Gamma(2, 1.2).sample()
+        p_3 = Gamma(2, 12).sample()
+        p_4 = Normal(0, 0.5).sample()
+        p_5 = Normal(-65, 5).sample()
+        p_6 = Gamma(8, 0.2).sample()
+        p_7 = Normal(-105, 5).sample()
 
-        return dist.sample().cpu().numpy()
+        return torch.stack([p_1, p_2, p_3, p_4, p_5, p_6, p_7]).numpy()
 
     def log_prob(self, theta):
-        dist = self.task.get_prior()
+        if type(theta) is list:
+            theta = torch.tensor(theta)
 
-        return dist.log_prob(torch.tensor(theta)).cpu().numpy()
+        if type(theta) is np.ndarray:
+            theta = torch.from_numpy(theta)
+
+        p_1 = Gamma(2, 0.05).log_prob(theta[0])
+        p_2 = Gamma(2, 1.2).log_prob(theta[1])
+        p_3 = Gamma(2, 12).log_prob(theta[2])
+        p_4 = Normal(0, 0.5).log_prob(theta[3])
+        p_5 = Normal(-65, 5).log_prob(theta[4])
+        p_6 = Gamma(8, 0.2).log_prob(theta[5])
+        p_7 = Normal(-105, 5).log_prob(theta[6])
+
+        sum = p_1 + p_2 + p_3 + p_4 + p_5 + p_6 + p_7
+
+        return sum.numpy()
