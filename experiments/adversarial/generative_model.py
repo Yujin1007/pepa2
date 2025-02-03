@@ -4,7 +4,7 @@ import numpy as np
 from torch.distributions.gamma import Gamma
 from torch.distributions.normal import Normal
 from bayesflow.simulation import GenerativeModel
-
+import tensorflow_probability as tfp
 from .hudgkin_huxley import HudgkinHuxleyTask
 
 
@@ -32,26 +32,20 @@ class SimulatorWithLogProb:
         return simulator(torch.tensor(theta)).cpu().numpy()
 
     def log_prob(self, theta, x):
-        def process_last_dim(theta, x):
-            theta = theta.numpy()
-            x = x.numpy()
-            dist = self.task.get_loglikelihood_fn()(torch.from_numpy(theta))
+        torch_theta = torch.from_numpy(theta.numpy())
+        torch_theta = torch.clamp(
+            torch_theta,
+            min=torch.Tensor(
+                [1e-7, 1e-7, 1e-7, -torch.inf, -torch.inf, 1e-7, -torch.inf]
+            ),
+            max=torch.Tensor([torch.inf] * 7),
+        )
+        y = self.task.solve_ode(torch_theta).cpu().numpy()
+        dist = tfp.distributions.StudentT(
+            df=10, loc=y, scale=self.task.observation_noise
+        )
 
-            return dist.log_prob(torch.from_numpy(x)).cpu().numpy().item()
-
-        if type(theta) is np.ndarray:
-            theta = torch.tensor(theta)
-
-        if type(x) is np.ndarray:
-            x = torch.tensor(x)
-
-        output_shape = tuple(x.shape[:-1])
-        result = np.empty(output_shape)
-
-        for idx in np.ndindex(output_shape):
-            result[idx] = process_last_dim(theta[idx], x[idx])
-
-        return result
+        return tf.reduce_sum(dist.log_prob(x), axis=-1)
 
 
 class PriorWithLogProb:
@@ -83,12 +77,10 @@ class PriorWithLogProb:
         theta = torch.clamp(
             theta,
             min=torch.Tensor(
-                [0.001, 0.001, 0.001, -torch.inf, -torch.inf, 0, -torch.inf]
+                [1e-7, 1e-7, 1e-7, -torch.inf, -torch.inf, 1e-7, -torch.inf]
             ),
             max=torch.Tensor([torch.inf] * 7),
         )
-
-        print(theta)
 
         p_1 = Gamma(2, 0.07).log_prob(theta[..., 0])
         p_2 = Gamma(1, 1.2).log_prob(theta[..., 1])
