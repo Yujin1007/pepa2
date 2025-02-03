@@ -1,0 +1,113 @@
+import bayesflow as bf
+import tensorflow as tf
+import numpy as np
+import pickle
+from pathlib import Path
+from .generative_model import get_generative_model
+from bayesflow.amortizers import AmortizedPosterior
+from src.self_consistency_real.amortizers import (
+    AmortizedPosteriorSC,
+)
+
+
+def get_summary_network():
+    return tf.keras.Sequential(
+        [
+            tf.keras.layers.Dense(400, activation="relu"),
+            tf.keras.layers.Dense(200, activation="relu"),
+            tf.keras.layers.Dense(100, activation="relu"),
+            tf.keras.layers.Dense(50, activation="relu"),
+            tf.keras.layers.Lambda(lambda x: tf.squeeze(x, axis=-2)),
+        ]
+    )
+
+
+def get_inference_network():
+    return bf.networks.InvertibleNetwork(
+        num_params=7,
+        num_coupling_layers=3,
+        coupling_design="spline",
+        coupling_settings={"bins": 8, "num_dense": 2, "dense_args": {"units": 100}},
+    )
+
+
+def get_real_data():
+    file_path = Path(__file__).parents[0] / "data" / "real_data.pkl"
+
+    if not file_path.exists():
+        model = get_generative_model()
+        data = model(4)["sim_data"]
+        perturbation = np.random.normal(size=data.shape)  # type: ignore
+
+        real_data = data + perturbation
+
+        with open(file_path, "wb") as file:
+            pickle.dump(real_data, file)
+
+    with open(file_path, "rb") as file:
+        real_data = pickle.load(file)
+
+    return real_data
+
+
+def configurator(forward_dict):
+    input_dict = {}
+
+    # expand dims so summary network works on 4-dimensional inputs
+    input_dict["parameters"] = np.expand_dims(
+        forward_dict["prior_draws"], axis=1
+    ).astype(np.float32)
+    input_dict["summary_conditions"] = np.expand_dims(
+        forward_dict["sim_data"], axis=1
+    ).astype(np.float32)
+
+    return input_dict
+
+
+def get_amortizer():
+    model = get_generative_model()
+    summary_net = get_summary_network()
+    inference_net = get_inference_network()
+
+    simulator = model.simulator.simulator
+    prior = model.prior.prior
+
+    real_data = get_real_data()
+
+    amortizer = AmortizedPosteriorSC(
+        prior=prior,
+        simulator=simulator,
+        real_data=real_data,
+        inference_net=inference_net,
+        summary_net=summary_net,
+    )
+
+    return amortizer
+
+
+def get_trainer():
+    generative_model = get_generative_model()
+    amortizer = get_amortizer()
+
+    trainer = bf.trainers.Trainer(
+        amortizer=amortizer,
+        generative_model=generative_model,
+        configurator=configurator,
+    )
+
+    return trainer
+
+
+def get_trainer_no_sc():
+    generative_model = get_generative_model()
+    amortizer = AmortizedPosterior(
+        inference_net=get_inference_network(), summary_net=get_summary_network()
+    )
+
+    trainer = bf.trainers.Trainer(
+        amortizer=amortizer,
+        generative_model=generative_model,
+        configurator=configurator,
+    )
+
+    return trainer
