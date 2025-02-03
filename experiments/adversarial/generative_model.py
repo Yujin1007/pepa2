@@ -50,10 +50,10 @@ class PriorWithLogProb:
         self.task = HudgkinHuxleyTask()
 
     def __call__(self):
-        p_1 = Gamma(2, 0.05).sample()
-        p_2 = Gamma(2, 1.2).sample()
-        p_3 = Gamma(2, 12).sample()
-        p_4 = Normal(0, 0.5).sample()
+        p_1 = Gamma(2, 0.07).sample()
+        p_2 = Gamma(1, 1.2).sample()
+        p_3 = Gamma(2, 15).sample()
+        p_4 = Normal(1.05, 0.05).sample()
         p_5 = Normal(-65, 5).sample()
         p_6 = Gamma(8, 0.2).sample()
         p_7 = Normal(-105, 5).sample()
@@ -67,13 +67,21 @@ class PriorWithLogProb:
         if type(theta) is np.ndarray:
             theta = torch.from_numpy(theta)
 
-        p_1 = Gamma(2, 0.05).log_prob(theta[0])
-        p_2 = Gamma(2, 1.2).log_prob(theta[1])
-        p_3 = Gamma(2, 12).log_prob(theta[2])
-        p_4 = Normal(0, 0.5).log_prob(theta[3])
-        p_5 = Normal(-65, 5).log_prob(theta[4])
-        p_6 = Gamma(8, 0.2).log_prob(theta[5])
-        p_7 = Normal(-105, 5).log_prob(theta[6])
+        theta = theta.numpy()
+        theta = torch.from_numpy(theta)
+        theta = torch.clamp(
+            theta,
+            min=torch.Tensor([0, 0, 0, -torch.inf, -torch.inf, 0, -torch.inf]),
+            max=torch.Tensor([torch.inf] * 7),
+        )
+
+        p_1 = Gamma(2, 0.07).log_prob(theta[..., 0])
+        p_2 = Gamma(1, 1.2).log_prob(theta[..., 1])
+        p_3 = Gamma(2, 15).log_prob(theta[..., 2])
+        p_4 = Normal(1.05, 0.05).log_prob(theta[..., 3])
+        p_5 = Normal(-65, 5).log_prob(theta[..., 4])
+        p_6 = Gamma(8, 0.2).log_prob(theta[..., 5])
+        p_7 = Normal(-105, 5).log_prob(theta[..., 6])
 
         sum = p_1 + p_2 + p_3 + p_4 + p_5 + p_6 + p_7
 
