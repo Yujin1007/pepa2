@@ -85,7 +85,7 @@ def get_amortizer():
     return amortizer
 
 
-def get_trainer():
+def get_trainer(**kwargs):
     generative_model = get_generative_model()
     amortizer = get_amortizer()
 
@@ -93,12 +93,13 @@ def get_trainer():
         amortizer=amortizer,
         generative_model=generative_model,
         configurator=configurator,
+        **kwargs,
     )
 
     return trainer
 
 
-def get_trainer_no_sc():
+def get_trainer_no_sc(**kwargs):
     generative_model = get_generative_model()
     amortizer = AmortizedPosterior(
         inference_net=get_inference_network(), summary_net=get_summary_network()
@@ -108,6 +109,7 @@ def get_trainer_no_sc():
         amortizer=amortizer,
         generative_model=generative_model,
         configurator=configurator,
+        **kwargs,
     )
 
     return trainer
