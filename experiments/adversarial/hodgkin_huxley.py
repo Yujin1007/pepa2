@@ -8,8 +8,8 @@ from .base import InferenceTask, Simulator
 
 
 # https://github.com/mackelab/RABI/blob/main/src/rbibm/rbibm/tasks/hh_task.py
-class HudgkinHuxleyTask(InferenceTask):
-    """Hudgkin huxley inference task."""
+class HodgkinHuxleyTask(InferenceTask):
+    """Hodgkin huxley inference task."""
 
     def __init__(
         self,
@@ -23,7 +23,7 @@ class HudgkinHuxleyTask(InferenceTask):
         I_off: float = 50.0,
         t_max: float = 60.0,
     ) -> None:
-        """Hudgkin huxley inference task.
+        """Hodgkin huxley inference task.
 
         Args:
             observation_noise (float, optional): Observation noise. Defaults to 0.5.
@@ -48,7 +48,7 @@ class HudgkinHuxleyTask(InferenceTask):
         )
         self.observation_noise = observation_noise
         self.ode = torch.jit.script(  # type: ignore
-            HudgkinHuxleyODE(g_leak=g_leak, I_on=I_on, I_off=I_off, Vt=Vt)
+            HodgkinHuxleyODE(g_leak=g_leak, I_on=I_on, I_off=I_off, Vt=Vt)
         )
         self.t_max = t_max
         self.I_on = I_on
@@ -161,7 +161,7 @@ class HudgkinHuxleyTask(InferenceTask):
 
 
 # https://github.com/mackelab/RABI/blob/main/src/rbibm/rbibm/tasks/hh_task.py
-class HudgkinHuxleyODE(nn.Module):
+class HodgkinHuxleyODE(nn.Module):
     def __init__(
         self,
         g_leak: float = 0.1,

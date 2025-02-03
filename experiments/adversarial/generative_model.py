@@ -5,7 +5,7 @@ from torch.distributions.gamma import Gamma
 from torch.distributions.normal import Normal
 from bayesflow.simulation import GenerativeModel
 import tensorflow_probability as tfp
-from .hudgkin_huxley import HudgkinHuxleyTask
+from .hodgkin_huxley import HodgkinHuxleyTask
 
 
 def get_generative_model():
@@ -24,7 +24,7 @@ def get_generative_model():
 
 class SimulatorWithLogProb:
     def __init__(self):
-        self.task = HudgkinHuxleyTask()
+        self.task = HodgkinHuxleyTask()
 
     def __call__(self, theta):
         simulator = self.task.get_simulator()
@@ -50,7 +50,7 @@ class SimulatorWithLogProb:
 
 class PriorWithLogProb:
     def __init__(self):
-        self.task = HudgkinHuxleyTask()
+        self.task = HodgkinHuxleyTask()
 
     def __call__(self):
         p_1 = Gamma(2, 0.07).sample()
