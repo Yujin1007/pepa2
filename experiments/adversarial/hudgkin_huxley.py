@@ -103,6 +103,37 @@ class HudgkinHuxleyTask(InferenceTask):
 
         super().__init__(prior, likelihood_fn, simulator)
 
+    def solve_ode(self, theta):
+        batch_shape = theta.shape[:-1]
+        theta = theta.reshape(-1, theta.shape[-1])
+        self.ode.set_theta(theta)  # type: ignore
+        x0 = self.ode.get_initial_state()  # type: ignore
+        try:
+            V, _, _, _, _ = odeint(  # type: ignore
+                self.ode,
+                x0,
+                torch.linspace(
+                    0.0, self.t_max, self.time_points_observed, device=theta.device
+                ),
+                method="bosh3",
+                atol=1e-4,
+                rtol=1e-3,
+            )
+        except:
+            V, _, _, _, _ = odeint(  # type: ignore
+                self.ode,
+                x0,
+                torch.linspace(
+                    0.0, self.t_max, self.time_points_observed, device=theta.device
+                ),
+                method="euler",
+                options={"step_size": 1e-3},
+            )
+        V = V.squeeze(-1).transpose(0, 1)
+        mask = torch.isfinite(V)
+        V[~mask] = -70.0
+        return V.reshape(*batch_shape, -1)
+
     def get_simulator(
         self, batch_size: Optional[int] = 100000, device: str = "cpu"
     ) -> Simulator:
