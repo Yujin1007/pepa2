@@ -2,7 +2,6 @@ import torch
 import numpy as np
 from torch.distributions.gamma import Gamma
 from torch.distributions.normal import Normal
-from torch.distributions.independent import Independent
 from bayesflow.simulation import GenerativeModel
 
 from .hudgkin_huxley import HudgkinHuxleyTask
@@ -32,17 +31,26 @@ class SimulatorWithLogProb:
         return simulator(torch.tensor(theta)).cpu().numpy()
 
     def log_prob(self, theta, x):
+        def process_last_dim(theta, x):
+            theta = theta.numpy()
+            x = x.numpy()
+            dist = self.task.get_loglikelihood_fn()(torch.from_numpy(theta))
+
+            return dist.log_prob(torch.from_numpy(x)).cpu().numpy().item()
+
         if type(theta) is np.ndarray:
             theta = torch.tensor(theta)
 
         if type(x) is np.ndarray:
             x = torch.tensor(x)
 
-        theta = theta.numpy()
-        x = x.numpy()
-        dist = self.task.get_loglikelihood_fn()(torch.from_numpy(theta))
+        output_shape = tuple(x.shape[:-1])
+        result = np.empty(output_shape)
 
-        return dist.log_prob(torch.from_numpy(x)).cpu().numpy().item()
+        for idx in np.ndindex(output_shape):
+            result[idx] = process_last_dim(theta[idx], x[idx])
+
+        return result
 
 
 class PriorWithLogProb:
