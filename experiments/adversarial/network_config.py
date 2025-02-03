@@ -8,6 +8,7 @@ from bayesflow.amortizers import AmortizedPosterior
 from src.self_consistency_real.amortizers import (
     AmortizedPosteriorSC,
 )
+from src.self_consistency_real.schedules import LinearSchedule
 
 
 def get_summary_network():
@@ -80,6 +81,8 @@ def get_amortizer():
         real_data=real_data,
         inference_net=inference_net,
         summary_net=summary_net,
+        lambda_schedule=LinearSchedule(init_step=5 * 100.0, max_steps=32 * 100.0),
+        n_consistency_samples=8,
     )
 
     return amortizer
