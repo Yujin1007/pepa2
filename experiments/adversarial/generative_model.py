@@ -1,4 +1,5 @@
 import torch
+import tensorflow as tf
 import numpy as np
 from torch.distributions.gamma import Gamma
 from torch.distributions.normal import Normal
@@ -66,7 +67,9 @@ class PriorWithLogProb:
         p_6 = Gamma(8, 0.2).sample()
         p_7 = Normal(-105, 5).sample()
 
-        return torch.stack([p_1, p_2, p_3, p_4, p_5, p_6, p_7]).numpy()
+        return (
+            torch.stack([p_1, p_2, p_3, p_4, p_5, p_6, p_7]).numpy().astype(np.float32)
+        )
 
     def log_prob(self, theta):
         if type(theta) is list:
@@ -79,9 +82,13 @@ class PriorWithLogProb:
         theta = torch.from_numpy(theta)
         theta = torch.clamp(
             theta,
-            min=torch.Tensor([0, 0, 0, -torch.inf, -torch.inf, 0, -torch.inf]),
+            min=torch.Tensor(
+                [0.001, 0.001, 0.001, -torch.inf, -torch.inf, 0, -torch.inf]
+            ),
             max=torch.Tensor([torch.inf] * 7),
         )
+
+        print(theta)
 
         p_1 = Gamma(2, 0.07).log_prob(theta[..., 0])
         p_2 = Gamma(1, 1.2).log_prob(theta[..., 1])
@@ -93,4 +100,4 @@ class PriorWithLogProb:
 
         sum = p_1 + p_2 + p_3 + p_4 + p_5 + p_6 + p_7
 
-        return sum.numpy()
+        return sum.numpy().astype(np.float32)
