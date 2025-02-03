@@ -38,6 +38,7 @@ def train_model(rerun=True):
 
 
 def train_model_no_sc(rerun=True):
+    tf.config.run_functions_eagerly(False)
     checkpoint_dir = Path(__file__).parents[0] / "checkpoints" / "npe_no_sc"
 
     train_data = get_training_data()
@@ -52,3 +53,4 @@ def train_model_no_sc(rerun=True):
 
 if __name__ == "__main__":
     train_model(rerun=False)
+    train_model_no_sc(rerun=False)
