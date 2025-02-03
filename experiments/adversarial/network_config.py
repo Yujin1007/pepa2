@@ -5,7 +5,7 @@ import pickle
 from pathlib import Path
 from .generative_model import get_generative_model
 from bayesflow.amortizers import AmortizedPosterior
-from src.self_consistency_real.amortizers import (
+from .amortized_posterior_sc import (
     AmortizedPosteriorSC,
 )
 from src.self_consistency_real.schedules import LinearSchedule
