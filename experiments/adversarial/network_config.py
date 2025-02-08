@@ -5,10 +5,13 @@ import pickle
 from pathlib import Path
 from .generative_model import get_generative_model
 from bayesflow.amortizers import AmortizedPosterior
+
 from .amortized_posterior_sc import (
     AmortizedPosteriorSC,
 )
-from src.self_consistency_real.schedules import LinearSchedule
+
+# from src.self_consistency_real.amortizers import AmortizedPosteriorSC
+from src.self_consistency_real.schedules import LinearSchedule, ZeroOneSchedule
 
 
 def get_summary_network():
@@ -55,12 +58,8 @@ def configurator(forward_dict):
     input_dict = {}
 
     # expand dims so summary network works on 4-dimensional inputs
-    input_dict["parameters"] = np.expand_dims(
-        forward_dict["prior_draws"], axis=1
-    ).astype(np.float32)
-    input_dict["summary_conditions"] = np.expand_dims(
-        forward_dict["sim_data"], axis=1
-    ).astype(np.float32)
+    input_dict["parameters"] = forward_dict["prior_draws"].astype(np.float32)
+    input_dict["summary_conditions"] = forward_dict["sim_data"].astype(np.float32)
 
     return input_dict
 
@@ -81,7 +80,7 @@ def get_amortizer():
         real_data=real_data,
         inference_net=inference_net,
         summary_net=summary_net,
-        lambda_schedule=LinearSchedule(init_step=5 * 100.0, max_steps=32 * 100.0),
+        lambda_schedule=LinearSchedule(init_step=16 * 100.0, max_steps=32 * 100.0),
         n_consistency_samples=8,
     )
 
