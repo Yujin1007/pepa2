@@ -57,10 +57,11 @@ def reference_contour(
     posterior_label="posterior",
     accurate_label="reference",
     title="",
+    title_fontsize=12,
 ):
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.set_title(title)
+    ax.set_title(title, fontsize=title_fontsize)
 
     sns.kdeplot(
         x=accurate_posterior[:, 0],

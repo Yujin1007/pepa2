@@ -243,12 +243,16 @@ def posterior_contour_plot():
     trainer = train_model(10, 0, rerun=False)
     trainer_no_sc = train_model_no_sc(10, 0, rerun=False)
 
-    fig, axes = plt.subplots(nrows=3, ncols=4, sharex=True, sharey=True)
+    fig, axes = plt.subplots(
+        nrows=1, ncols=7, sharex=True, sharey=True, figsize=(9, 2.4)
+    )
+    mu = [0, 1, 2, 3, 5, 8, 11]
     axes = axes.flatten()
 
     # scatter plots
     for i, ax in enumerate(axes):
-        location = np.random.normal(loc=[i] * 10, scale=0.1)
+        print(i)
+        location = np.random.normal(loc=[mu[i]] * 10, scale=0.1)
         input_dict = {
             "parameters": np.array([[0.0] * 10], dtype=np.float32),
             "direct_conditions": np.array([location], dtype=np.float32),
@@ -268,8 +272,10 @@ def posterior_contour_plot():
             posterior_draws,
             accurate_draws,
             no_sc_posterior=no_sc_posterior,
-            title=r"$\mu_{\text{obs}}$=" + f"{i}",
+            title=r"  $\mu_{\text{obs}}$=" + f"{mu[i]}",
+            title_fontsize=13,
         )
+        axes[i].tick_params(axis="both", labelsize=12)
 
     # legend
     handles = [
@@ -283,20 +289,23 @@ def posterior_contour_plot():
         loc="lower right",
         frameon=False,
         ncol=3,
-        bbox_to_anchor=(1, 0.0),
+        bbox_to_anchor=(1, 0),
+        fontsize=12,
     )
 
     # labels
-    subxlabel = fig.supxlabel("dimension 1\n\n")
-    subxlabel.set_y(0.05)
+    supxlabel = fig.supxlabel("dimension 1\n", fontsize=13)
+    supxlabel.set_y(0.11)
 
-    fig.supylabel("dimension 2")
+    supylabel = fig.supylabel("dimension 2", fontsize=13)
+    supylabel.set_x(0.05)
+    supylabel.set_y(0.62)
 
     fig.tight_layout()
 
     path = Path(__file__).parents[0] / "plots" / "posterior_contour.pdf"
 
-    fig.savefig(path)
+    fig.savefig(path, bbox_inches="tight")
 
     return fig
 
