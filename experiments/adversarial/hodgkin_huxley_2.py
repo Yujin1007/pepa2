@@ -20,7 +20,7 @@ class HodgkinHuxleyODE:
         self.I_on = tf.constant(I_on)
         self.I_off = tf.constant(I_off)
         self.curr_level = tf.constant(curr_level)
-        self.A_soma = tf.constant(3.141592653589793 * ((70.0 * 1e-4) ** 2))
+        self.A_soma = tf.constant(3.1415 * ((70.0 * 1e-4) ** 2))
 
     @tf.function
     def efun(self, z: tf.Tensor) -> tf.Tensor:
@@ -163,4 +163,4 @@ class HodgkinHuxleyODE:
 
         V_trace = tf.transpose(V_trace.stack(), perm=[1, 0])
 
-        return V_trace
+        return V_trace[0][::30]
