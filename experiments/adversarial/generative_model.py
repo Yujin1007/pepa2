@@ -1,7 +1,7 @@
 import tensorflow as tf
 import tensorflow_probability as tfp
 from bayesflow.simulation import GenerativeModel
-from .hodgkin_huxley_2 import HodgkinHuxleyODE
+from .hodgkin_huxley import HodgkinHuxleyODE
 
 
 def get_generative_model():
@@ -26,8 +26,7 @@ class SimulatorWithLogProb:
         theta = untransform(z)
         result = self.ode.solve_ode(theta)
         dist = tfp.distributions.StudentT(df=10, loc=result, scale=1)
-
-        y = tf.expand_dims(dist.sample(), axis=1)
+        y = dist.sample()
 
         return y
 
@@ -62,25 +61,25 @@ class PriorWithLogProb:
 
 
 def transform(theta):
-    z_1 = (tf.math.log(theta[0]) - tf.math.log(110.0)) / 0.1
-    z_2 = (tf.math.log(theta[1]) - tf.math.log(36.0)) / 0.1
-    z_3 = (tf.math.log(theta[2]) - tf.math.log(0.2)) / 0.5
-    z_4 = (theta[3] - 1.0) / 0.05
-    z_5 = (theta[4] + 55.0) / 5.0
-    z_6 = (theta[5] - 50.0) / 5.0
-    z_7 = (theta[6] + 77.0) / 5.0
+    z_1 = (tf.math.log(theta[..., 0]) - tf.math.log(110.0)) / 0.1
+    z_2 = (tf.math.log(theta[..., 1]) - tf.math.log(36.0)) / 0.1
+    z_3 = (tf.math.log(theta[..., 2]) - tf.math.log(0.2)) / 0.5
+    z_4 = (theta[..., 3] - 1.0) / 0.05
+    z_5 = (theta[..., 4] + 55.0) / 5.0
+    z_6 = (theta[..., 5] - 50.0) / 5.0
+    z_7 = (theta[..., 6] + 77.0) / 5.0
 
     return tf.stack([z_1, z_2, z_3, z_4, z_5, z_6, z_7], axis=-1)
 
 
 def untransform(z):
-    theta_1 = tf.exp(tf.math.log(110.0) + 0.1 * z[0])
-    theta_2 = tf.exp(tf.math.log(36.0) + 0.1 * z[1])
-    theta_3 = tf.exp(tf.math.log(0.2) + 0.5 * z[2])
-    theta_4 = z[3] * 0.05 + 1.0
-    theta_5 = z[4] * 5.0 - 55.0
-    theta_6 = z[5] * 5.0 + 50.0
-    theta_7 = z[6] * 5.0 - 77.0
+    theta_1 = tf.exp(tf.math.log(110.0) + 0.1 * z[..., 0])
+    theta_2 = tf.exp(tf.math.log(36.0) + 0.1 * z[..., 1])
+    theta_3 = tf.exp(tf.math.log(0.2) + 0.5 * z[..., 2])
+    theta_4 = z[..., 3] * 0.05 + 1.0
+    theta_5 = z[..., 4] * 5.0 - 55.0
+    theta_6 = z[..., 5] * 5.0 + 50.0
+    theta_7 = z[..., 6] * 5.0 - 77.0
 
     return tf.stack(
         [theta_1, theta_2, theta_3, theta_4, theta_5, theta_6, theta_7], axis=-1
