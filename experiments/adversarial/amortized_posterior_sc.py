@@ -55,70 +55,53 @@ class AmortizedPosteriorSC(AmortizedPosterior):
         # SELF CONSISTENCY LOSS
 
         if tf.greater(lambda_, 0.0):
-            # either has the shape (num_datasets, data_dim) for no summary network
-            # or (num_datasets, num_observations, data_dim) if a summary network
-            # is to be used
+            # x has shape (n_datasets, data_dim)
             x = self.real_data
             n_datasets = x.shape[0]
-
-            # z shape: n_consistency_samples, data_size, data_dim
+            #
+            # z shape: n_consistency_samples, n_datasets, data_dim
             z = self.latent_dist.sample((self.n_consistency_samples, n_datasets))
 
             # add a n_consistency_samples dimension as first (0th) index to x
-            # conditions shape: n_consistency_samples, n_datasets, summary_dim/data_dim
-            if self.summary_net is not None:
-                data_summary = self.summary_net(x)
-                data_summary = tf.expand_dims(data_summary, axis=0)
-                conditions = tf.tile(data_summary, [self.n_consistency_samples, 1, 1])
+            # conditions shape: n_consistency_samples, n_datasets, summary_dim
+            data_summary = self.summary_net(x)
+            data_summary = tf.expand_dims(data_summary, axis=0)
+            conditions = tf.tile(data_summary, [self.n_consistency_samples, 1, 1])
 
-                x_reshaped = tf.reshape(x, (1, x.shape[0], x.shape[1], x.shape[2]))
-                x_repeated = tf.tile(x_reshaped, [self.n_consistency_samples, 1, 1, 1])
-            else:
-                x_reshaped = tf.reshape(x, (1, x.shape[0], x.shape[1]))
-                x_repeated = tf.tile(x_reshaped, [self.n_consistency_samples, 1, 1])
-                conditions = x_repeated
+            # x_repeated shape: n_consistency_samples, n_datasets, data_dim
+            x_reshaped = tf.expand_dims(x, axis=0)
+            x_repeated = tf.tile(x_reshaped, [self.n_consistency_samples, 1, 1])
 
-            # theta shape: n_consistency_samples, n_datasets, summary_dim/data_dim
+            # theta shape: n_consistency_samples, n_datasets, n_params
             theta = tf.stop_gradient(
                 self.inference_net.inverse(z, conditions, training=False)
-            )
-
-            theta = tf.clip_by_value(
-                theta,
-                clip_value_min=self.theta_clip_value_min,
-                clip_value_max=self.theta_clip_value_max,
             )
 
             # log_prior is log(p(theta)) with shape n_consistency_samples, n_datasets
             log_prior = self.prior.log_prob(theta)
 
             # log_lik is log(p(y | theta)) with shape n_consistency_samples, n_datasets
-            if self.summary_net is not None:
-                log_lik = self.simulator.log_prob(tf.expand_dims(theta, 2), x_repeated)
-                log_lik = tf.math.reduce_sum(log_lik, axis=-1)
-            else:
-                log_lik = self.simulator.log_prob(theta, x_repeated)
+            log_lik = self.simulator.log_prob(theta, x_repeated)
 
-            if self.summary_net is not None:
-                sc_input_dict = {"parameters": theta, "direct_conditions": conditions}
-            else:
-                sc_input_dict = {"parameters": theta, "direct_conditions": x_repeated}
+            # log_post is log(p(theta | y)) with shape n_consistency_samples, n_datasets
+            sc_input_dict = {
+                "parameters": tf.reshape(theta, (-1, tf.shape(theta)[-1])),
+                "summary_conditions": tf.reshape(
+                    x_repeated, (-1, tf.shape(x_repeated)[-1])
+                ),
+            }
+            log_post = self.log_posterior(sc_input_dict, to_numpy=False)
+            log_post = tf.reshape(log_post, (tf.shape(theta)[:-1]))
 
-            # get log_post manually
-            z, log_det_J = self.inference_net.forward(
-                sc_input_dict["parameters"], conditions, training=False
-            )
-
-            log_post = self.latent_dist.log_prob(z) + log_det_J
             # marginal likelihood p(y) = p(theta) * p(y | theta) / p(theta | y)
             # shape: n_consistency_samples, n_datasets
             log_ml = log_prior + log_lik - log_post
+
             # shape: data_size
             log_ml_var = tf.math.reduce_variance(log_ml, axis=-2)
 
             # shape: 1
             sc_loss = tf.math.reduce_mean(log_ml_var, axis=-1)
-            # sc_loss = tf.constant(0.0)
         else:
             sc_loss = tf.constant(0.0)
 
