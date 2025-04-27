@@ -1,36 +1,50 @@
-import numpy as np
-import bayesflow as bf
-from bayesflow.computational_utilities import maximum_mean_discrepancy
-import cma
+import tensorflow as tf
 
 
-def find_best_perturbation(trainer, x, delta=2):
-    posterior_x = trainer.amortizer.sample(
-        {"summary_conditions": x.reshape((1, 1, -1))}, 2000
+def best_perturbation(trainer, x, delta=4):
+    # used to constrain epsilon between [-delta, +delta]
+    def epsilon_from_z(z):
+        return delta * tf.tanh(z)
+
+    optimizer = tf.optimizers.SGD(learning_rate=0.01)
+    z = tf.Variable(tf.zeros(tf.shape(x[0])))
+
+    for _ in range(100):
+        with tf.GradientTape() as tape:
+            tape.watch(z)
+            epsilon = epsilon_from_z(z)
+            y = -kl_divergence(trainer, x, epsilon, n_samples=15000)
+            print(-y / 15000)
+
+        grads = tape.gradient(y, [z])
+        optimizer.apply_gradients(zip(grads, [z]))
+
+    return epsilon_from_z(z).numpy()
+
+
+def kl_divergence(trainer, x, epsilon, n_samples=15000):
+    theta_orig = trainer.amortizer.sample(
+        {"summary_conditions": x}, n_samples=n_samples, to_numpy=False
+    )
+    log_prob_orig = trainer.amortizer.log_prob(
+        {
+            "summary_conditions": tf.repeat(x, n_samples, axis=0),
+            "parameters": theta_orig,
+        },
+        to_numpy=False,
     )
 
-    def objective(epsilon):
-        mmds = []
-        for i in range(1):
-            print(i)
-            posterior_perturbed_x = trainer.amortizer.sample(
-                {"summary_conditions": (x + epsilon).reshape((1, 1, -1))}, 2000
-            )
-            mmds.append(
-                maximum_mean_discrepancy(posterior_perturbed_x, posterior_x).numpy()
-            )
-
-        print(np.mean(mmds))
-        return np.mean(mmds)
-
-    epsilon_init = np.zeros_like(x)
-    bounds = [(-delta, delta)] * len(x)
-
-    result = minimize(
-        lambda eps: -objective(eps), epsilon_init, method="L-BFGS-B", bounds=bounds
+    theta_pert = trainer.amortizer.sample(
+        {"summary_conditions": x + epsilon}, n_samples=n_samples, to_numpy=False
+    )
+    log_prob_pert = trainer.amortizer.log_prob(
+        {
+            "summary_conditions": tf.repeat(x + epsilon, n_samples, axis=0),
+            "parameters": theta_pert,
+        },
+        to_numpy=False,
     )
 
-    optimal_epsilon = result.x
-    perturbed_x = x + optimal_epsilon
+    kl_divergence = tf.reduce_sum(log_prob_orig - log_prob_pert)
 
-    return perturbed_x, optimal_epsilon
+    return kl_divergence
