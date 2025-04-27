@@ -10,7 +10,7 @@ class AmortizedPosteriorSC(AmortizedPosterior):
         prior,
         simulator,
         real_data,
-        lambda_schedule=ConstantSchedule(1.0),
+        lambda_schedule=ConstantSchedule(0.01),
         n_consistency_samples=32,
         theta_clip_value_min=-float("inf"),
         theta_clip_value_max=float("inf"),
@@ -60,7 +60,9 @@ class AmortizedPosteriorSC(AmortizedPosterior):
             n_datasets = x.shape[0]
             #
             # z shape: n_consistency_samples, n_datasets, data_dim
-            z = self.latent_dist.sample((self.n_consistency_samples, n_datasets))
+            z = self.latent_dist.sample(
+                (self.n_consistency_samples, n_datasets), to_numpy=False
+            )
 
             # add a n_consistency_samples dimension as first (0th) index to x
             # conditions shape: n_consistency_samples, n_datasets, summary_dim
@@ -81,7 +83,7 @@ class AmortizedPosteriorSC(AmortizedPosterior):
             log_prior = self.prior.log_prob(theta)
 
             # log_lik is log(p(y | theta)) with shape n_consistency_samples, n_datasets
-            log_lik = self.simulator.log_prob(theta, x_repeated)
+            log_lik = tf.stop_gradient(self.simulator.log_prob(theta, x_repeated))
 
             # log_post is log(p(theta | y)) with shape n_consistency_samples, n_datasets
             sc_input_dict = {
@@ -105,4 +107,7 @@ class AmortizedPosteriorSC(AmortizedPosterior):
         else:
             sc_loss = tf.constant(0.0)
 
-        return {"Post.Loss": posterior_loss, "SC.Loss": tf.multiply(lambda_, sc_loss)}
+        return {
+            "Post.Loss": posterior_loss,
+            "SC.Loss": tf.multiply(lambda_, sc_loss),
+        }
