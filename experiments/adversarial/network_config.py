@@ -10,6 +10,7 @@ from .amortized_posterior_sc import (
     AmortizedPosteriorSC,
 )
 
+
 # from src.self_consistency_real.amortizers import AmortizedPosteriorSC
 from src.self_consistency_real.schedules import LinearSchedule, ZeroOneSchedule
 
@@ -17,11 +18,12 @@ from src.self_consistency_real.schedules import LinearSchedule, ZeroOneSchedule
 def get_summary_network():
     return tf.keras.Sequential(
         [
+            tf.keras.layers.Lambda(lambda x: tf.expand_dims(x, 1)),
+            tf.keras.layers.Bidirectional(tf.keras.layers.LSTM(200)),
             tf.keras.layers.Dense(400, activation="relu"),
             tf.keras.layers.Dense(200, activation="relu"),
             tf.keras.layers.Dense(100, activation="relu"),
             tf.keras.layers.Dense(50, activation="relu"),
-            tf.keras.layers.Lambda(lambda x: tf.squeeze(x, axis=-2)),
         ]
     )
 
@@ -40,7 +42,7 @@ def get_real_data():
 
     if not file_path.exists():
         model = get_generative_model()
-        data = model(4)["sim_data"]
+        data = model(32)["sim_data"]
         perturbation = np.random.normal(size=data.shape)  # type: ignore
 
         real_data = data + perturbation
@@ -58,8 +60,8 @@ def configurator(forward_dict):
     input_dict = {}
 
     # expand dims so summary network works on 4-dimensional inputs
-    input_dict["parameters"] = forward_dict["prior_draws"].astype(np.float32)
-    input_dict["summary_conditions"] = forward_dict["sim_data"].astype(np.float32)
+    input_dict["parameters"] = forward_dict["prior_draws"]
+    input_dict["summary_conditions"] = forward_dict["sim_data"]
 
     return input_dict
 
@@ -80,7 +82,6 @@ def get_amortizer():
         real_data=real_data,
         inference_net=inference_net,
         summary_net=summary_net,
-        lambda_schedule=LinearSchedule(init_step=16 * 100.0, max_steps=32 * 100.0),
         n_consistency_samples=8,
     )
 
