@@ -35,7 +35,12 @@ class SimulatorWithLogProb:
         y = self.ode.solve_ode(theta)
         dist = tfp.distributions.StudentT(df=10, loc=y, scale=1)
 
-        return tf.reduce_sum(dist.log_prob(x), axis=-1)
+        x_flat = tf.reshape(x, (-1, tf.shape(x)[-1]))
+        pointwise_log_prob = dist.log_prob(x_flat)
+        log_prob = tf.reduce_sum(pointwise_log_prob, axis=-1)
+        log_prob = tf.reshape(log_prob, (tf.shape(x)[:-1]))
+
+        return log_prob
 
 
 class PriorWithLogProb:
@@ -47,13 +52,17 @@ class PriorWithLogProb:
     def log_prob(self, z):
         theta = untransform(z)
 
-        l_1 = tfp.distributions.LogNormal(tf.math.log(110.0), 0.1).log_prob(theta[0])
-        l_2 = tfp.distributions.LogNormal(tf.math.log(36.0), 0.1).log_prob(theta[1])
-        l_3 = tfp.distributions.LogNormal(tf.math.log(0.2), 0.5).log_prob(theta[2])
-        l_4 = tfp.distributions.Normal(1, 0.05).log_prob(theta[3])
-        l_5 = tfp.distributions.Normal(-55, 5).log_prob(theta[4])
-        l_6 = tfp.distributions.Normal(50, 5).log_prob(theta[5])
-        l_7 = tfp.distributions.Normal(-77, 5).log_prob(theta[6])
+        l_1 = tfp.distributions.LogNormal(tf.math.log(110.0), 0.1).log_prob(
+            theta[..., 0]
+        )
+        l_2 = tfp.distributions.LogNormal(tf.math.log(36.0), 0.1).log_prob(
+            theta[..., 1]
+        )
+        l_3 = tfp.distributions.LogNormal(tf.math.log(0.2), 0.5).log_prob(theta[..., 2])
+        l_4 = tfp.distributions.Normal(1, 0.05).log_prob(theta[..., 3])
+        l_5 = tfp.distributions.Normal(-55, 5).log_prob(theta[..., 4])
+        l_6 = tfp.distributions.Normal(50, 5).log_prob(theta[..., 5])
+        l_7 = tfp.distributions.Normal(-77, 5).log_prob(theta[..., 6])
 
         sum = l_1 + l_2 + l_3 + l_4 + l_5 + l_6 + l_7
 
