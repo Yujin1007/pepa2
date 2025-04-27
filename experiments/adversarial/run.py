@@ -12,7 +12,7 @@ def get_training_data():
 
     if not file_path.exists():
         model = get_generative_model()
-        forward_dict = model(1024)
+        forward_dict = model(2**17)
 
         with open(file_path, "wb") as file:
             pickle.dump(forward_dict, file)
