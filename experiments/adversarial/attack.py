@@ -9,7 +9,7 @@ def best_perturbation(trainer, x, delta=4):
     optimizer = tf.optimizers.SGD(learning_rate=0.01)
     z = tf.Variable(tf.zeros(tf.shape(x[0])))
 
-    for _ in range(100):
+    for _ in range(20):
         with tf.GradientTape() as tape:
             tape.watch(z)
             epsilon = epsilon_from_z(z)
