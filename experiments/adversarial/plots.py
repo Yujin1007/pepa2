@@ -3,13 +3,33 @@ import numpy as np
 import tensorflow as tf
 from matplotlib.collections import LineCollection
 import seaborn as sns
+from .hodgkin_huxley import HodgkinHuxleyODE
+from .generative_model import untransform
 
 
-def lineplot(x: tf.Tensor):
-    data = tf.squeeze(x).numpy()
+def posterior_predictive_check(trainer):
+    model = trainer.generative_model
+    configurator = trainer.configurator
+    amortizer = trainer.amortizer
+
+    sim_dict = model(200)
+    conf_dict = configurator(sim_dict)
+
+    posterior = amortizer.sample(conf_dict, n_samples=100)
+    x = sim_dict["sim_data"][0, :]
+    pred = model.simulator(posterior)["sim_data"]
+
+    fig = lineplot(x, pred)
+
+    return fig
+
+
+def lineplot(x, pred):
     fig, ax = plt.subplots(figsize=(12, 4))
+    ax.plot(x, color="#012F47", zorder=1)
+    for i in range(100):
+        ax.plot(pred[i], color="#AAAAAA", alpha=0.05, zorder=0)
 
-    ax.plot(data)
     fig.tight_layout()
 
     return fig
