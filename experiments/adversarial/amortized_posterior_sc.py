@@ -10,7 +10,7 @@ class AmortizedPosteriorSC(AmortizedPosterior):
         prior,
         simulator,
         real_data,
-        lambda_schedule=ConstantSchedule(0.01),
+        lambda_schedule=ConstantSchedule(1.0),
         n_consistency_samples=32,
         theta_clip_value_min=-float("inf"),
         theta_clip_value_max=float("inf"),
