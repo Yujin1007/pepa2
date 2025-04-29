@@ -42,7 +42,7 @@ def get_real_data():
 
     if not file_path.exists():
         model = get_generative_model()
-        data = model(32)["sim_data"]
+        data = model(2**15)["sim_data"]
         perturbation = np.random.normal(size=data.shape, scale=5)  # type: ignore
 
         real_data = data + perturbation

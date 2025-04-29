@@ -56,7 +56,9 @@ class AmortizedPosteriorSC(AmortizedPosterior):
 
         if tf.greater(lambda_, 0.0):
             # x has shape (n_datasets, data_dim)
-            x = self.real_data
+            indices = tf.random.shuffle(tf.range(32))
+            x = tf.gather(self.real_data, indices)
+
             n_datasets = x.shape[0]
             #
             # z shape: n_consistency_samples, n_datasets, data_dim
