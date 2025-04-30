@@ -82,7 +82,7 @@ def get_amortizer():
         real_data=real_data,
         inference_net=inference_net,
         summary_net=summary_net,
-        n_consistency_samples=8,
+        n_consistency_samples=300,
     )
 
     return amortizer

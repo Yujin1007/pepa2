@@ -10,7 +10,7 @@ class AmortizedPosteriorSC(AmortizedPosterior):
         prior,
         simulator,
         real_data,
-        lambda_schedule=ConstantSchedule(1.0),
+        lambda_schedule=ConstantSchedule(3.0),
         n_consistency_samples=32,
         theta_clip_value_min=-float("inf"),
         theta_clip_value_max=float("inf"),
@@ -56,7 +56,7 @@ class AmortizedPosteriorSC(AmortizedPosterior):
 
         if tf.greater(lambda_, 0.0):
             # x has shape (n_datasets, data_dim)
-            indices = tf.random.shuffle(tf.range(32))
+            indices = tf.random.shuffle(tf.range(1))
             x = tf.gather(self.real_data, indices)
 
             n_datasets = x.shape[0]
