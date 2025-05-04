@@ -13,14 +13,13 @@ def ppc_ood_data(trainer_no_sc, trainer_sc, nrows=5):
     fig, axarray = plt.subplots(nrows, 2)
 
     for row_idx in range(nrows):
-        prior_draw = tf.random.normal((1, 7), 2, 0.5).numpy()
-        # prior_draw[0][2] = 2.5
+        prior_draw = tf.random.normal((1, 7), 1, 1).numpy()
 
         x = simulator(prior_draw)
 
         # no SC
         posterior = trainer_no_sc.amortizer.sample(
-            {"summary_conditions": x}, n_samples=100
+            {"summary_conditions": x}, n_samples=200
         )
         pred = simulator(posterior).numpy()
 
@@ -29,7 +28,7 @@ def ppc_ood_data(trainer_no_sc, trainer_sc, nrows=5):
 
         # with SC
         posterior = trainer_sc.amortizer.sample(
-            {"summary_conditions": x}, n_samples=100
+            {"summary_conditions": x}, n_samples=200
         )
         pred = simulator(posterior).numpy()
 
