@@ -90,6 +90,7 @@ def plot_recovery(trainer):
         ax.set_xlim(lower - eps, upper + eps)
         ax.set_ylim(lower - eps, upper + eps)
         ax.set_aspect("equal")
+        ax.set_title(i)
 
     fig.supxlabel("\nGround truth", fontsize=18)
     fig.supylabel("Estimate", fontsize=18)

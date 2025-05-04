@@ -25,7 +25,8 @@ class SimulatorWithLogProb:
     def __call__(self, z):
         theta = untransform(z)
         result = self.ode.solve_ode(theta)
-        dist = tfp.distributions.StudentT(df=10, loc=result, scale=1)
+        dist = tfp.distributions.StudentT(loc=result, scale=1, df=10)
+
         y = dist.sample()
 
         return y
@@ -33,7 +34,7 @@ class SimulatorWithLogProb:
     def log_prob(self, z, x):
         theta = untransform(z)
         y = self.ode.solve_ode(theta)
-        dist = tfp.distributions.StudentT(df=10, loc=y, scale=1)
+        dist = tfp.distributions.StudentT(loc=y, scale=1, df=10)
 
         x_flat = tf.reshape(x, (-1, tf.shape(x)[-1]))
         pointwise_log_prob = dist.log_prob(x_flat)

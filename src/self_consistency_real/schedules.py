@@ -22,7 +22,7 @@ class ZeroOneSchedule:
 
 
 class LinearSchedule:
-    def __init__(self, max_steps=32 * 100.0, init_step=1):
+    def __init__(self, max_steps=256 * 100.0, init_step=256 * 10.0):
         self.init_step = tf.cast(init_step, tf.float32)
         self.max_steps = tf.cast(max_steps, tf.float32)
 

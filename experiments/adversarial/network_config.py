@@ -1,18 +1,51 @@
 import bayesflow as bf
 import tensorflow as tf
-import numpy as np
+import numpy as input_dict
 import pickle
 from pathlib import Path
 from .generative_model import get_generative_model
 from bayesflow.amortizers import AmortizedPosterior
-
 from .amortized_posterior_sc import (
     AmortizedPosteriorSC,
 )
 
-
 # from src.self_consistency_real.amortizers import AmortizedPosteriorSC
 from src.self_consistency_real.schedules import LinearSchedule, ZeroOneSchedule
+
+
+def get_real_data():
+    file_path = Path(__file__).parents[0] / "data" / "real_data.pkl"
+
+    if not file_path.exists():
+        model = get_generative_model()
+        prior = tf.random.normal((128, 200), 1, 2)
+        data = model.simulator(prior)["sim_data"]
+        perturbation = tf.random.uniform(data.shape, minval=-2, maxval=2)  # type: ignore
+        real_data = data
+
+        with open(file_path, "wb") as file:
+            pickle.dump(real_data, file)
+
+    with open(file_path, "rb") as file:
+        real_data = pickle.load(file)
+
+    return real_data
+
+
+def get_training_data():
+    file_path = Path(__file__).parents[0] / "data" / "training_data.pkl"
+
+    if not file_path.exists():
+        model = get_generative_model()
+        forward_dict = model(2**14)
+
+        with open(file_path, "wb") as file:
+            pickle.dump(forward_dict, file)
+
+    with open(file_path, "rb") as file:
+        forward_dict = pickle.load(file)
+
+    return forward_dict
 
 
 def get_summary_network():
@@ -31,29 +64,10 @@ def get_summary_network():
 def get_inference_network():
     return bf.networks.InvertibleNetwork(
         num_params=7,
-        num_coupling_layers=3,
+        num_coupling_layers=10,
         coupling_design="spline",
-        coupling_settings={"bins": 8, "num_dense": 2, "dense_args": {"units": 100}},
+        coupling_settings={"bins": 8, "num_dense": 4, "dense_args": {"units": 200}},
     )
-
-
-def get_real_data():
-    file_path = Path(__file__).parents[0] / "data" / "real_data.pkl"
-
-    if not file_path.exists():
-        model = get_generative_model()
-        data = model(2**15)["sim_data"]
-        perturbation = np.random.normal(size=data.shape, scale=5)  # type: ignore
-
-        real_data = data + perturbation
-
-        with open(file_path, "wb") as file:
-            pickle.dump(real_data, file)
-
-    with open(file_path, "rb") as file:
-        real_data = pickle.load(file)
-
-    return real_data
 
 
 def configurator(forward_dict):
@@ -82,7 +96,7 @@ def get_amortizer():
         real_data=real_data,
         inference_net=inference_net,
         summary_net=summary_net,
-        n_consistency_samples=300,
+        n_consistency_samples=8,
     )
 
     return amortizer

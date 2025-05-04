@@ -4,24 +4,24 @@ import numpy as np
 from experiments.adversarial.attack import best_perturbation
 
 
-def ppc_plot(trainer, x):
+def ppc_plot(trainer, theta, x, delta):
     # x: (1, 200)
     fig, axarr = plt.subplots(1, 2, figsize=(24, 4))
 
     # original input
-    posterior = trainer.amortizer.sample({"summary_conditions": x}, n_samples=100)
-    pred = trainer.generative_model.simulator(posterior)["sim_data"]
+    # theta = trainer.amortizer.sample({"summary_conditions": x}, n_samples=15000)
+    pred = trainer.generative_model.simulator(theta)["sim_data"]
 
-    axarr[0] = lineplot_(axarr[0], x, pred)
+    axarr[0] = lineplot_(axarr[0], x, pred[::100, :])
 
     # perturbated input
-    epsilon = best_perturbation(trainer, x, delta=3)
-    posterior = trainer.amortizer.sample(
-        {"summary_conditions": x + epsilon}, n_samples=100
+    epsilon = best_perturbation(trainer, theta, x, delta=delta)
+    theta_pert = trainer.amortizer.sample(
+        {"summary_conditions": x + epsilon}, n_samples=15000
     )
-    pred = trainer.generative_model.simulator(posterior)["sim_data"]
+    pred = trainer.generative_model.simulator(theta_pert)["sim_data"]
 
-    axarr[1] = lineplot_(axarr[1], x + epsilon, pred)
+    axarr[1] = lineplot_(axarr[1], x + epsilon, pred[::100, :])
 
     fig.supxlabel("time [s]")
     fig.supylabel("membrane potential [V]")

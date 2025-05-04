@@ -1,7 +1,11 @@
 import tensorflow as tf
 from bayesflow.amortizers import AmortizedPosterior
 
-from src.self_consistency_real.schedules import ConstantSchedule
+from src.self_consistency_real.schedules import (
+    ConstantSchedule,
+    LinearSchedule,
+    ZeroOneSchedule,
+)
 
 
 class AmortizedPosteriorSC(AmortizedPosterior):
@@ -10,7 +14,7 @@ class AmortizedPosteriorSC(AmortizedPosterior):
         prior,
         simulator,
         real_data,
-        lambda_schedule=ConstantSchedule(3.0),
+        lambda_schedule=ConstantSchedule(1.0),
         n_consistency_samples=32,
         theta_clip_value_min=-float("inf"),
         theta_clip_value_max=float("inf"),
@@ -56,10 +60,10 @@ class AmortizedPosteriorSC(AmortizedPosterior):
 
         if tf.greater(lambda_, 0.0):
             # x has shape (n_datasets, data_dim)
-            indices = tf.random.shuffle(tf.range(1))
-            x = tf.gather(self.real_data, indices)
-
-            n_datasets = x.shape[0]
+            # indices = tf.range(tf.shape(self.real_data)[0])
+            # x = tf.gather(self.real_data, indices[::1])
+            x = self.real_data
+            n_datasets = tf.shape(x)[0]
             #
             # z shape: n_consistency_samples, n_datasets, data_dim
             z = self.latent_dist.sample(
