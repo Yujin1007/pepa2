@@ -23,18 +23,18 @@ class SimulatorWithLogProb:
         self.ode = HodgkinHuxleyODE()
 
     def __call__(self, z):
-        theta = untransform(z)
+        theta = z_to_theta(z)
         result = self.ode.solve_ode(theta)
-        dist = tfp.distributions.StudentT(loc=result, scale=1, df=10)
+        dist = tfp.distributions.StudentT(loc=result, scale=0.1, df=10)
 
         y = dist.sample()
 
         return y
 
     def log_prob(self, z, x):
-        theta = untransform(z)
+        theta = z_to_theta(z)
         y = self.ode.solve_ode(theta)
-        dist = tfp.distributions.StudentT(loc=y, scale=1, df=10)
+        dist = tfp.distributions.StudentT(loc=y, scale=0.1, df=10)
 
         x_flat = tf.reshape(x, (-1, tf.shape(x)[-1]))
         pointwise_log_prob = dist.log_prob(x_flat)
@@ -46,31 +46,17 @@ class SimulatorWithLogProb:
 
 class PriorWithLogProb:
     def __call__(self):
-        z = tfp.distributions.Normal(loc=0, scale=1.0).sample(7)
+        z = tfp.distributions.Normal(loc=0, scale=1).sample(7)
 
         return z
 
     def log_prob(self, z):
-        theta = untransform(z)
-
-        l_1 = tfp.distributions.LogNormal(tf.math.log(110.0), 0.1).log_prob(
-            theta[..., 0]
+        return tf.reduce_sum(
+            tfp.distributions.Normal(loc=0, scale=1).log_prob(z), axis=-1
         )
-        l_2 = tfp.distributions.LogNormal(tf.math.log(36.0), 0.1).log_prob(
-            theta[..., 1]
-        )
-        l_3 = tfp.distributions.LogNormal(tf.math.log(0.2), 0.5).log_prob(theta[..., 2])
-        l_4 = tfp.distributions.Normal(1, 0.05).log_prob(theta[..., 3])
-        l_5 = tfp.distributions.Normal(-55, 5).log_prob(theta[..., 4])
-        l_6 = tfp.distributions.Normal(50, 5).log_prob(theta[..., 5])
-        l_7 = tfp.distributions.Normal(-77, 5).log_prob(theta[..., 6])
-
-        sum = l_1 + l_2 + l_3 + l_4 + l_5 + l_6 + l_7
-
-        return sum
 
 
-def transform(theta):
+def theta_to_z(theta):
     z_1 = (tf.math.log(theta[..., 0]) - tf.math.log(110.0)) / 0.1
     z_2 = (tf.math.log(theta[..., 1]) - tf.math.log(36.0)) / 0.1
     z_3 = (tf.math.log(theta[..., 2]) - tf.math.log(0.2)) / 0.5
@@ -82,7 +68,7 @@ def transform(theta):
     return tf.stack([z_1, z_2, z_3, z_4, z_5, z_6, z_7], axis=-1)
 
 
-def untransform(z):
+def z_to_theta(z):
     theta_1 = tf.exp(tf.math.log(110.0) + 0.1 * z[..., 0])
     theta_2 = tf.exp(tf.math.log(36.0) + 0.1 * z[..., 1])
     theta_3 = tf.exp(tf.math.log(0.2) + 0.5 * z[..., 2])
