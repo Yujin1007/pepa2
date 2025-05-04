@@ -12,9 +12,9 @@ def get_real_data():
 
     if not file_path.exists():
         model = get_generative_model()
-        prior = tf.random.normal((64, 7), 0, 2)
+        prior = tf.random.normal((64, 7), 1, 2)
         data = model.simulator(prior)["sim_data"]
-        real_data = data
+        real_data = data  # + tf.random.uniform(data.shape, minval=-2.0, maxval=2.0)
 
         with open(file_path, "wb") as file:
             pickle.dump(real_data, file)

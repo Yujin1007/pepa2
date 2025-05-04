@@ -38,7 +38,7 @@ class SimulatorWithLogProb:
 
         x_flat = tf.reshape(x, (-1, tf.shape(x)[-1]))
         pointwise_log_prob = dist.log_prob(x_flat)
-        log_prob = tf.reduce_sum(pointwise_log_prob, axis=-1)
+        log_prob = tf.reduce_mean(pointwise_log_prob, axis=-1)
         log_prob = tf.reshape(log_prob, (tf.shape(x)[:-1]))
 
         return log_prob

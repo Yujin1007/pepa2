@@ -25,6 +25,7 @@ def ppc_ood_data(trainer_no_sc, trainer_sc, nrows=5):
 
         axarray[row_idx][0].plot(x[0], color="#012F47", zorder=1)
         axarray[row_idx][0].plot(pred.T, color="#AAAAAA", alpha=0.05, zorder=0)
+        axarray[row_idx][0].spines["top"].set_visible(False)
 
         # with SC
         posterior = trainer_sc.amortizer.sample(
