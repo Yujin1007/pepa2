@@ -1,16 +1,10 @@
 import bayesflow as bf
 import tensorflow as tf
-import numpy as input_dict
 import pickle
 from pathlib import Path
 from .generative_model import get_generative_model
 from bayesflow.amortizers import AmortizedPosterior
-from .amortized_posterior_sc import (
-    AmortizedPosteriorSC,
-)
-
-# from src.self_consistency_real.amortizers import AmortizedPosteriorSC
-from src.self_consistency_real.schedules import LinearSchedule, ZeroOneSchedule
+from .amortized_posterior_sc import AmortizedPosteriorSC
 
 
 def get_real_data():
@@ -18,9 +12,8 @@ def get_real_data():
 
     if not file_path.exists():
         model = get_generative_model()
-        prior = tf.random.normal((128, 200), 1, 2)
+        prior = tf.random.normal((64, 7), 0, 2)
         data = model.simulator(prior)["sim_data"]
-        perturbation = tf.random.uniform(data.shape, minval=-2, maxval=2)  # type: ignore
         real_data = data
 
         with open(file_path, "wb") as file:
@@ -37,7 +30,7 @@ def get_training_data():
 
     if not file_path.exists():
         model = get_generative_model()
-        forward_dict = model(2**14)
+        forward_dict = model(2**15)
 
         with open(file_path, "wb") as file:
             pickle.dump(forward_dict, file)
@@ -66,7 +59,7 @@ def get_inference_network():
         num_params=7,
         num_coupling_layers=10,
         coupling_design="spline",
-        coupling_settings={"bins": 8, "num_dense": 4, "dense_args": {"units": 200}},
+        coupling_settings={"bins": 8, "num_dense": 4, "dense_args": {"units": 100}},
     )
 
 
@@ -96,7 +89,7 @@ def get_amortizer():
         real_data=real_data,
         inference_net=inference_net,
         summary_net=summary_net,
-        n_consistency_samples=8,
+        n_consistency_samples=32,
     )
 
     return amortizer
