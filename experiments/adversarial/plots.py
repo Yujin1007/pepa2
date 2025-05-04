@@ -1,10 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
-import tensorflow as tf
 from matplotlib.collections import LineCollection
 import seaborn as sns
-from .hodgkin_huxley import HodgkinHuxleyODE
-from .generative_model import untransform
 
 
 def posterior_predictive_check(trainer):
