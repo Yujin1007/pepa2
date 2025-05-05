@@ -60,10 +60,10 @@ class AmortizedPosteriorSC(AmortizedPosterior):
 
         if tf.greater(lambda_, 0.0):
             # x has shape (n_datasets, data_dim)
+
             # indices = tf.stop_gradient(tf.range(tf.shape(self.real_data)[0]))
-            x = (
-                self.real_data
-            )  # tf.stop_gradient(tf.gather(self.real_data, indices[::1]))
+            prior_draw = tf.random.normal((64, 7), 1, 2)
+            x = tf.stop_gradient(self.simulator(prior_draw))
 
             n_datasets = tf.shape(x)[0]
             #
