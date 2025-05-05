@@ -44,8 +44,8 @@ def get_training_data():
 def get_summary_network():
     return tf.keras.Sequential(
         [
-            tf.keras.layers.Lambda(lambda x: tf.expand_dims(x, 1)),
-            tf.keras.layers.Bidirectional(tf.keras.layers.LSTM(200)),
+            tf.keras.layers.Lambda(lambda x: tf.expand_dims(x, -1)),
+            tf.keras.layers.LSTM(100),
             tf.keras.layers.Dense(400, activation="relu"),
             tf.keras.layers.Dense(200, activation="relu"),
             tf.keras.layers.Dense(100, activation="relu"),
@@ -59,7 +59,10 @@ def get_inference_network():
         num_params=7,
         num_coupling_layers=10,
         coupling_design="spline",
-        coupling_settings={"bins": 8, "num_dense": 4, "dense_args": {"units": 100}},
+        coupling_settings={
+            "dense_args": {"units": 256},
+            "kernel_regularizer": tf.keras.regularizers.l2(1e-3),
+        },
     )
 
 
