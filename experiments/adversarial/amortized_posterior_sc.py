@@ -62,9 +62,9 @@ class AmortizedPosteriorSC(AmortizedPosterior):
             # x has shape (n_datasets, data_dim)
 
             # indices = tf.stop_gradient(tf.range(tf.shape(self.real_data)[0]))
-            prior_draw = tf.random.normal((64, 7), 1, 2)
-            x = tf.stop_gradient(self.simulator(prior_draw))
-
+            # prior_draw = tf.random.normal((64, 7), 1, 2)
+            # x = tf.stop_gradient(self.simulator(prior_draw))
+            x = self.real_data
             n_datasets = tf.shape(x)[0]
             #
             # z shape: n_consistency_samples, n_datasets, data_dim

@@ -12,7 +12,7 @@ def get_real_data():
 
     if not file_path.exists():
         model = get_generative_model()
-        prior = tf.random.normal((64, 7), 1, 2)
+        prior = tf.random.normal((64, 7), 0, 2)
         data = model.simulator(prior)["sim_data"]
         real_data = data  # + tf.random.uniform(data.shape, minval=-2.0, maxval=2.0)
 
@@ -92,7 +92,7 @@ def get_amortizer():
         real_data=real_data,
         inference_net=inference_net,
         summary_net=summary_net,
-        n_consistency_samples=32,
+        n_consistency_samples=8,
     )
 
     return amortizer
