@@ -16,7 +16,7 @@ def ppc_ood_data(trainer_no_sc, trainer_sc, nrows=5):
     axarray[0][1].set_title("NPE+SC")
 
     for row_idx in range(nrows):
-        prior_draw = tf.random.normal((1, 7), 1, 2).numpy()
+        prior_draw = tf.random.normal((1, 7), 2, 1).numpy()
 
         y = simulator(prior_draw)
         x = np.linspace(0, 60, len(y[0]))
