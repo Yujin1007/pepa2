@@ -17,7 +17,7 @@ def ppc_plot(trainer, theta, x, delta):
     # perturbated input
     epsilon = best_perturbation(trainer, theta, x, delta=delta)
     theta_pert = trainer.amortizer.sample(
-        {"summary_conditions": x + epsilon}, n_samples=15000
+        {"summary_conditions": x + epsilon}, n_samples=5000
     )
     pred = trainer.generative_model.simulator(theta_pert)["sim_data"]
 

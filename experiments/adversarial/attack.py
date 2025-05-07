@@ -18,8 +18,8 @@ def best_perturbation(trainer, theta, x, delta=4):
             tape.watch(z)
 
             epsilon = epsilon_from_z(z)
-            y = -kl_divergence(trainer, theta, x, epsilon, n_samples=15000)
-            print(-y / 15000)
+            y = -kl_divergence(trainer, theta, x, epsilon, n_samples=5000)
+            print(-y / 5000)
 
         grads = tape.gradient(y, [z])
         optimizer.apply_gradients(zip(grads, [z]))
@@ -27,7 +27,7 @@ def best_perturbation(trainer, theta, x, delta=4):
     return epsilon_from_z(z).numpy()
 
 
-def kl_divergence(trainer, theta, x, epsilon, n_samples=15000):
+def kl_divergence(trainer, theta, x, epsilon, n_samples=5000):
     log_prob_orig = trainer.amortizer.log_prob(
         {
             "summary_conditions": tf.repeat(x, n_samples, axis=0),
