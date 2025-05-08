@@ -5,7 +5,9 @@ import pickle
 from experiments.adversarial.metrics import mean_absolute_bias
 from tqdm import tqdm
 import numpy as np
-
+import experiments.adversarial as adversarial
+from experiments.adversarial.paths import BASE_DIR, DATA_DIR, CHECKPOINT_DIR, PLOT_DIR
+from experiments.adversarial.network_config import get_trainer, get_trainer_no_sc
 plt.rcParams["text.usetex"] = True
 
 
@@ -48,10 +50,8 @@ def mean_absolute_bias_plot(trainer_no_sc, trainer_sc, n_samples=1000):
     return fig
 
 
-def get_mean_absolute_bias(trainer_no_sc, trainer_sc, n_samples=1000):
-    file_path = (
-        Path(__file__).parents[1] / "data" / f"mean_absolute_bias_{n_samples}.pkl"
-    )
+def mean_absolute_bias(trainer_no_sc, trainer_sc, n_samples=1000):
+    file_path = DATA_DIR / f"mean_absolute_bias_{n_samples}.pkl"
 
     if not file_path.exists():
         model = trainer_no_sc.generative_model
@@ -81,3 +81,11 @@ def get_mean_absolute_bias(trainer_no_sc, trainer_sc, n_samples=1000):
         data_dict = pickle.load(file)
 
     return data_dict
+
+
+if __name__ == "__main__":
+    trainer_no_sc = get_trainer_no_sc(checkpoint_path=CHECKPOINT_DIR / "no_sc")
+    trainer_sc = get_trainer(checkpoint_path=CHECKPOINT_DIR / "sc")
+    
+    fig = mean_absolute_bias_plot(trainer_no_sc, trainer_sc)
+    fig.savefig(PLOT_DIR / "mean_absolute_bias.pdf")
