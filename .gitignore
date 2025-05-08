@@ -171,3 +171,4 @@ experiments/normal_dim_2/notebooks/self-consistency-abi/
 checkpoints/
 experiments/normal_dim_2/stan/normal_dim_2
 data/
+plots/
