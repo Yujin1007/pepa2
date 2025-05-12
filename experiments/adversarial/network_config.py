@@ -12,7 +12,7 @@ def get_real_data():
 
     if not file_path.exists():
         model = get_generative_model()
-        prior = tf.random.normal((64, 7), 2, 2)
+        prior = tf.random.normal((1024, 7), -2, 1)
         data = model.simulator(prior)["sim_data"]
         real_data = data  # + tf.random.uniform(data.shape, minval=-2.0, maxval=2.0)
 
@@ -24,6 +24,13 @@ def get_real_data():
 
     return real_data
 
+def get_real_data_subset(n=32):
+    x = get_real_data()
+    indices = tf.random.shuffle(tf.range(tf.shape(x)[0]))[:n]
+
+    subset = tf.gather(x, indices)
+
+    return subset
 
 def get_training_data():
     file_path = Path(__file__).parents[0] / "data" / "training_data.pkl"
@@ -84,12 +91,10 @@ def get_amortizer():
     simulator = model.simulator.simulator
     prior = model.prior.prior
 
-    real_data = get_real_data()
-
     amortizer = AmortizedPosteriorSC(
         prior=prior,
         simulator=simulator,
-        real_data=real_data,
+        real_data=get_real_data_subset,
         inference_net=inference_net,
         summary_net=summary_net,
         n_consistency_samples=8,

@@ -24,7 +24,7 @@ class AmortizedPosteriorSC(AmortizedPosterior):
         super().__init__(*args, **kwargs)
         self.prior = prior
         self.simulator = simulator
-        self.real_data = tf.convert_to_tensor(real_data, dtype=tf.float32)
+        self.real_data = real_data#tf.convert_to_tensor(real_data, dtype=tf.float32)
         self.step = tf.Variable(0, trainable=False, dtype=tf.int32)
         self.lambda_schedule = lambda_schedule
         self.n_consistency_samples = n_consistency_samples
@@ -64,7 +64,11 @@ class AmortizedPosteriorSC(AmortizedPosterior):
             # indices = tf.stop_gradient(tf.range(tf.shape(self.real_data)[0]))
             # prior_draw = tf.random.normal((64, 7), 1, 2)
             # x = tf.stop_gradient(self.simulator(prior_draw))
-            x = self.real_data
+            if callable(self.real_data):
+                x = self.real_data()
+            else:
+                x = self.real_data
+
             n_datasets = tf.shape(x)[0]
             #
             # z shape: n_consistency_samples, n_datasets, data_dim
