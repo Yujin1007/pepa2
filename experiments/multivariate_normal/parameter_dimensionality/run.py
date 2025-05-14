@@ -20,6 +20,7 @@ from experiments.multivariate_normal.plots import (
     reference_scatter,
 )
 from src.self_consistency_real.utils import delete_checkpoints
+import pickle
 
 
 def train_model(dimension: int, replication: int, rerun=True):
@@ -70,19 +71,28 @@ def posterior_metrics():
     # dimension (2, 10, 100),
     # location (range(12))
     # replication (range(10)).
-    metrics = np.zeros((3, 3, 12, 10))
+    file_path = Path(__file__).parents[0] / "data" / "posterior_metrics.pkl"
 
-    for dim_idx, dimension in enumerate((2, 10, 100)):
-        for replication in range(10):
-            trainer = train_model(dimension, replication, rerun=False)
-            for location in range(12):
-                location_ = np.random.normal(loc=[location] * dimension, scale=0.1)
-                mean, std = posterior_bias(trainer, location_)
-                mmd = posterior_mmd(trainer, location_)
+    if not file_path.exists():
+        metrics = np.zeros((3, 3, 12, 10))
 
-                metrics[0, dim_idx, location, replication] = mean[0]
-                metrics[1, dim_idx, location, replication] = std[0]
-                metrics[2, dim_idx, location, replication] = mmd
+        for dim_idx, dimension in enumerate((2, 10, 100)):
+            for replication in range(10):
+                trainer = train_model(dimension, replication, rerun=False)
+                for location in range(12):
+                    location_ = np.random.normal(loc=[location] * dimension, scale=0.1)
+                    mean, std = posterior_bias(trainer, location_)
+                    mmd = posterior_mmd(trainer, location_)
+
+                    metrics[0, dim_idx, location, replication] = mean[0]
+                    metrics[1, dim_idx, location, replication] = std[0]
+                    metrics[2, dim_idx, location, replication] = mmd
+
+        with open(file_path, "wb") as file:
+            pickle.dump(metrics, file)
+
+    with open(file_path, "rb") as file:
+        metrics = pickle.load(file)
 
     return metrics
 
@@ -93,19 +103,28 @@ def posterior_metrics_no_sc():
     # dimension (2, 10, 100),
     # location (range(12))
     # replication (range(10)).
-    metrics = np.zeros((3, 3, 12, 10))
+    file_path = Path(__file__).parents[0] / "data" / "posterior_metrics_no_sc.pkl"
 
-    for dim_idx, dimension in enumerate((2, 10, 100)):
-        for replication in range(10):
-            trainer = train_model_no_sc(dimension, replication, rerun=False)
-            for location in range(12):
-                location_ = np.random.normal(loc=[location] * dimension, scale=0.1)
-                mean, std = posterior_bias(trainer, location_)
-                mmd = posterior_mmd(trainer, location_)
+    if not file_path.exists():
+        metrics = np.zeros((3, 3, 12, 10))
 
-                metrics[0, dim_idx, location, replication] = mean[0]
-                metrics[1, dim_idx, location, replication] = std[0]
-                metrics[2, dim_idx, location, replication] = mmd
+        for dim_idx, dimension in enumerate((2, 10, 100)):
+            for replication in range(10):
+                trainer = train_model_no_sc(dimension, replication, rerun=False)
+                for location in range(12):
+                    location_ = np.random.normal(loc=[location] * dimension, scale=0.1)
+                    mean, std = posterior_bias(trainer, location_)
+                    mmd = posterior_mmd(trainer, location_)
+
+                    metrics[0, dim_idx, location, replication] = mean[0]
+                    metrics[1, dim_idx, location, replication] = std[0]
+                    metrics[2, dim_idx, location, replication] = mmd
+
+        with open(file_path, "wb") as file:
+            pickle.dump(metrics, file)
+
+    with open(file_path, "rb") as file:
+        metrics = pickle.load(file)
 
     return metrics
 
@@ -301,11 +320,72 @@ def posterior_contour_plot():
     return fig
 
 
+def mmd_plot():
+    metrics = posterior_metrics()
+    metrics_no_sc = posterior_metrics_no_sc()
+
+    fig, ax = plt.subplots(nrows=1, ncols=1, figsize=(7.5 * 1.2, 4.5 * 1.2))
+
+    ylabel = "MMD"
+    labels = ["2", "2 (no SC)", "10", "10 (no SC)", "100", "100 (no SC)"]
+    offsets = [-0.1, -0.1, 0, 0, 0.1, 0.1]
+
+    means_sc = [np.mean(metrics[2, dim_idx, :, :], axis=-1) for dim_idx in range(3)]
+    means_no_sc = [
+        np.mean(metrics_no_sc[2, dim_idx, :, :], axis=-1) for dim_idx in range(3)
+    ]
+    means = [val for pair in zip(means_sc, means_no_sc) for val in pair]
+
+    stds_sc = [np.std(metrics[2, dim_idx, :, :], axis=-1) for dim_idx in range(3)]
+    stds_no_sc = [
+        np.std(metrics_no_sc[2, dim_idx, :, :], axis=-1) for dim_idx in range(3)
+    ]
+    stds = [val for pair in zip(stds_sc, stds_no_sc) for val in pair]
+
+    ax = comparison_lines(
+        ax,
+        means,
+        stds,
+        linestyles=[":", ":", "-.", "-.", "--", "--"],
+        colors=["#96b7d6", "#ffacac", "#2a63ab", "#b33b4b", "#001842", "#7b001b"],
+        labels=labels,
+        offsets=offsets,
+        ylabel=ylabel,
+        linewidth=3,
+        title_fontsize=26,
+        xlabel_fontsize=25,
+        ylabel_fontsize=25,
+        tick_labelsize=20,
+        title="parameter dimensionality",
+    )
+
+    fig.supxlabel("\n\n\n", fontsize=16)
+
+    handles, labels = ax.get_legend_handles_labels()
+    legend = fig.legend(
+        handles,
+        labels,
+        loc="lower right",
+        ncol=3,
+        fontsize=22,
+        bbox_to_anchor=(1, 0),
+        frameon=False,
+    )
+    legend.get_title().set_position((-350, -34))
+    fig.tight_layout()
+
+    path = Path(__file__).parents[0] / "plots" / "mmd_plot.pdf"
+    fig.savefig(path)
+
+    return fig
+
+
 if __name__ == "__main__":
     for dimension in [2, 10, 100]:
         for replication in range(10):
             train_model(dimension, replication, rerun=False)
             train_model_no_sc(dimension, replication, rerun=False)
 
-    posterior_metric_plot()
-    posterior_scatter_plot()
+    # posterior_metric_plot()
+    # posterior_scatter_plot()
+    mmd_plot()
