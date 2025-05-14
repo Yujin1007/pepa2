@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 import tensorflow as tf
 import pickle
-from experiments.adversarial.metrics import mean_absolute_bias
+# from experiments.adversarial.metrics import mean_absolute_bias
 from tqdm import tqdm
 import numpy as np
 import experiments.adversarial as adversarial
@@ -11,10 +11,10 @@ from experiments.adversarial.network_config import get_trainer, get_trainer_no_s
 plt.rcParams["text.usetex"] = True
 
 
-def mean_absolute_bias_plot(trainer_no_sc, trainer_sc, n_samples=1000):
+def mean_absolute_bias_plot(trainer_no_sc, trainer_sc, n_samples=50):
     data_dict = mean_absolute_bias(trainer_no_sc, trainer_sc, n_samples=n_samples)
 
-    fig, ax = plt.subplots(figsize=(3.5, 1.5))
+    fig, ax = plt.subplots(figsize=(3.5 * 1.2, 1.5 * 1.2))
 
     ax.hist(
         [
@@ -35,7 +35,7 @@ def mean_absolute_bias_plot(trainer_no_sc, trainer_sc, n_samples=1000):
         )
         > 0
     )
-    ax.text(-3.2, 30, f"{(1 - percentage) * 100:.1f}\\%", fontsize=11)
+    # ax.text(-3.2, 30, f"{(1 - percentage) * 100:.1f}\\%", fontsize=11)
 
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -55,15 +55,15 @@ def mean_absolute_bias(trainer_no_sc, trainer_sc, n_samples=1000):
 
     if not file_path.exists():
         model = trainer_no_sc.generative_model
-        prior = tf.random.normal((n_samples, 7), 2, 1)
+        prior = tf.random.normal((n_samples, 7), -2, 1)
         y = model.simulator(prior)["sim_data"]
 
         bias_no_sc = [
-            mean_absolute_bias(trainer_no_sc, tf.expand_dims(y[i], 0))[0]
+            adversarial.metrics.mean_absolute_bias(trainer_no_sc, tf.expand_dims(y[i], 0))[0]
             for i in tqdm(range(n_samples))
         ]
         bias_sc = [
-            mean_absolute_bias(trainer_sc, tf.expand_dims(y[i], 0))[0]
+            adversarial.metrics.mean_absolute_bias(trainer_sc, tf.expand_dims(y[i], 0))[0]
             for i in tqdm(range(n_samples))
         ]
 
@@ -88,4 +88,4 @@ if __name__ == "__main__":
     trainer_sc = get_trainer(checkpoint_path=CHECKPOINT_DIR / "sc")
     
     fig = mean_absolute_bias_plot(trainer_no_sc, trainer_sc)
-    fig.savefig(PLOT_DIR / "mean_absolute_bias.pdf")
+    fig.savefig(PLOT_DIR / "04_mean_absolute_bias.pdf")

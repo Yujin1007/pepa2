@@ -5,6 +5,8 @@ from experiments.adversarial.generative_model import (
     SimulatorWithLogProb,
 )
 import numpy as np
+from experiments.adversarial.paths import BASE_DIR, DATA_DIR, CHECKPOINT_DIR, PLOT_DIR
+from experiments.adversarial.network_config import get_trainer, get_trainer_no_sc
 
 
 def ppc_ood_data(trainer_no_sc, trainer_sc, nrows=5):
@@ -16,7 +18,7 @@ def ppc_ood_data(trainer_no_sc, trainer_sc, nrows=5):
     axarray[0][1].set_title("NPE+SC")
 
     for row_idx in range(nrows):
-        prior_draw = tf.random.normal((1, 7), 2, 1).numpy()
+        prior_draw = tf.random.normal((1, 7), -2, 1).numpy()
 
         y = simulator(prior_draw)
         x = np.linspace(0, 60, len(y[0]))
@@ -50,3 +52,11 @@ def ppc_ood_data(trainer_no_sc, trainer_sc, nrows=5):
     fig.tight_layout()
 
     return fig
+
+
+if __name__ == "__main__":
+    trainer_no_sc = get_trainer_no_sc(checkpoint_path=CHECKPOINT_DIR / "no_sc")
+    trainer_sc = get_trainer(checkpoint_path=CHECKPOINT_DIR / "sc")
+    
+    fig = ppc_ood_data(trainer_no_sc, trainer_sc)
+    fig.savefig(PLOT_DIR / "03_ood_data.pdf")

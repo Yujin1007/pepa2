@@ -12,7 +12,7 @@ def get_real_data():
 
     if not file_path.exists():
         model = get_generative_model()
-        prior = tf.random.normal((1024, 7), -2, 1)
+        prior = tf.random.normal((1024, 7), 0, 2)
         data = model.simulator(prior)["sim_data"]
         real_data = data  # + tf.random.uniform(data.shape, minval=-2.0, maxval=2.0)
 
@@ -24,6 +24,7 @@ def get_real_data():
 
     return real_data
 
+
 def get_real_data_subset(n=32):
     x = get_real_data()
     indices = tf.random.shuffle(tf.range(tf.shape(x)[0]))[:n]
@@ -31,6 +32,7 @@ def get_real_data_subset(n=32):
     subset = tf.gather(x, indices)
 
     return subset
+
 
 def get_training_data():
     file_path = Path(__file__).parents[0] / "data" / "training_data.pkl"
