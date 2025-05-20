@@ -1,11 +1,13 @@
-import matplotlib.pyplot as plt
-import tensorflow as tf
 import pickle
-from tqdm import tqdm
+
+import matplotlib.pyplot as plt
 import numpy as np
-import experiments.adversarial.metrics
-from experiments.adversarial.paths import DATA_DIR, CHECKPOINT_DIR, PLOT_DIR
-from experiments.adversarial.network_config import get_trainer, get_trainer_no_sc
+import tensorflow as tf
+from tqdm import tqdm
+
+import experiments.hodgkin_huxley.metrics
+from experiments.hodgkin_huxley.network_config import get_trainer, get_trainer_no_sc
+from experiments.hodgkin_huxley.paths import CHECKPOINT_DIR, DATA_DIR, PLOT_DIR
 
 plt.rcParams["text.usetex"] = True
 
@@ -48,13 +50,13 @@ def mean_absolute_bias(trainer_no_sc, trainer_sc, n_samples=1000):
         y = model.simulator(prior)["sim_data"]
 
         bias_no_sc = [
-            experiments.adversarial.metrics.mean_absolute_bias(
+            experiments.hodgkin_huxley.metrics.mean_absolute_bias(
                 trainer_no_sc, tf.expand_dims(y[i], 0)
             )[0]
             for i in tqdm(range(n_samples))
         ]
         bias_sc = [
-            experiments.adversarial.metrics.mean_absolute_bias(
+            experiments.hodgkin_huxley.metrics.mean_absolute_bias(
                 trainer_sc, tf.expand_dims(y[i], 0)
             )[0]
             for i in tqdm(range(n_samples))

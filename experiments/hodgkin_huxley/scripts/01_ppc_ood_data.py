@@ -1,11 +1,12 @@
 import matplotlib.pyplot as plt
+import numpy as np
 import tensorflow as tf
-from experiments.adversarial.generative_model import (
+
+from experiments.hodgkin_huxley.generative_model import (
     SimulatorWithLogProb,
 )
-import numpy as np
-from experiments.adversarial.paths import CHECKPOINT_DIR, PLOT_DIR
-from experiments.adversarial.network_config import get_trainer, get_trainer_no_sc
+from experiments.hodgkin_huxley.network_config import get_trainer, get_trainer_no_sc
+from experiments.hodgkin_huxley.paths import CHECKPOINT_DIR, PLOT_DIR
 
 
 def ppc_ood_data(trainer_no_sc, trainer_sc, nrows=5, mean=-2, suptitle=""):

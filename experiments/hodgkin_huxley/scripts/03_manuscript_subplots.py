@@ -5,12 +5,12 @@ import numpy as np
 import tensorflow as tf
 from tqdm import tqdm
 
-import experiments.adversarial.metrics as metrics
-from experiments.adversarial.generative_model import (
+import experiments.hodgkin_huxley.metrics as metrics
+from experiments.hodgkin_huxley.generative_model import (
     SimulatorWithLogProb,
 )
-from experiments.adversarial.network_config import get_trainer, get_trainer_no_sc
-from experiments.adversarial.paths import CHECKPOINT_DIR, DATA_DIR, PLOT_DIR
+from experiments.hodgkin_huxley.network_config import get_trainer, get_trainer_no_sc
+from experiments.hodgkin_huxley.paths import CHECKPOINT_DIR, DATA_DIR, PLOT_DIR
 
 plt.rcParams["text.usetex"] = False
 

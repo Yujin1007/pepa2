@@ -1,7 +1,7 @@
 import tensorflow as tf
 import tensorflow_probability as tfp
 from bayesflow.simulation import GenerativeModel
-from .hodgkin_huxley import HodgkinHuxleyODE
+from .ode import HodgkinHuxleyODE
 
 
 def get_generative_model():

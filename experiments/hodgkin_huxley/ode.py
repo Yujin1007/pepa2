@@ -129,7 +129,7 @@ class HodgkinHuxleyODE:
 
         V_trace = tf.zeros((num_steps, tf.shape(theta)[0]), dtype=tf.float32)
 
-        def condition(i, state, V_trace):
+        def condition(i, _state, _V_trace):
             return i < num_steps
 
         def body(i, state, V_trace):

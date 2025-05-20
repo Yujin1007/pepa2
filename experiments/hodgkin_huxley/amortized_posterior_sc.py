@@ -3,8 +3,6 @@ from bayesflow.amortizers import AmortizedPosterior
 
 from src.self_consistency_real.schedules import (
     ConstantSchedule,
-    LinearSchedule,
-    ZeroOneSchedule,
 )
 
 
@@ -24,7 +22,7 @@ class AmortizedPosteriorSC(AmortizedPosterior):
         super().__init__(*args, **kwargs)
         self.prior = prior
         self.simulator = simulator
-        self.real_data = real_data#tf.convert_to_tensor(real_data, dtype=tf.float32)
+        self.real_data = real_data  # tf.convert_to_tensor(real_data, dtype=tf.float32)
         self.step = tf.Variable(0, trainable=False, dtype=tf.int32)
         self.lambda_schedule = lambda_schedule
         self.n_consistency_samples = n_consistency_samples
