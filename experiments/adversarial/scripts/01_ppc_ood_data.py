@@ -1,11 +1,10 @@
 import matplotlib.pyplot as plt
 import tensorflow as tf
 from experiments.adversarial.generative_model import (
-    PriorWithLogProb,
     SimulatorWithLogProb,
 )
 import numpy as np
-from experiments.adversarial.paths import BASE_DIR, DATA_DIR, CHECKPOINT_DIR, PLOT_DIR
+from experiments.adversarial.paths import CHECKPOINT_DIR, PLOT_DIR
 from experiments.adversarial.network_config import get_trainer, get_trainer_no_sc
 
 

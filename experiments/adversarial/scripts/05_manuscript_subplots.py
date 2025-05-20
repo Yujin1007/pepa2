@@ -1,5 +1,4 @@
 import pickle
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -8,11 +7,10 @@ from tqdm import tqdm
 
 import experiments.adversarial.metrics as metrics
 from experiments.adversarial.generative_model import (
-    PriorWithLogProb,
     SimulatorWithLogProb,
 )
 from experiments.adversarial.network_config import get_trainer, get_trainer_no_sc
-from experiments.adversarial.paths import BASE_DIR, CHECKPOINT_DIR, DATA_DIR, PLOT_DIR
+from experiments.adversarial.paths import CHECKPOINT_DIR, DATA_DIR, PLOT_DIR
 
 plt.rcParams["text.usetex"] = False
 
@@ -75,24 +73,10 @@ def mean_absolute_bias_plot(trainer_no_sc, trainer_sc, mean=-2, n_samples=1000):
         linewidth=2,
     )
     ax.axvline(x=0, linewidth=4, color="#777777", linestyle="--")
-    percentage = np.mean(
-        np.array(
-            [
-                data_dict["bias_no_sc"][i] - data_dict["bias_sc"][i]
-                for i in range(n_samples)
-            ]
-        )
-        > 0
-    )
-    # ax.text(-3.2, 30, f"{(1 - percentage) * 100:.1f}\\%", fontsize=11)
 
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    # ax.set_xlabel(
-    #     r"$\mathrm{MAB}_{i}(\mathrm{NPE}) - \mathrm{MAB}_{i}(\mathrm{NPE+SC})$"
-    # )
-    # ax.set_ylabel(r"$\mathrm{density}$")
     ax.set_xlabel("MAB(NPE) - MAB(NPE+SC)", fontsize=12)
     ax.set_ylabel("count", fontsize=12)
     fig.tight_layout()
@@ -138,13 +122,13 @@ if __name__ == "__main__":
     trainer_sc = get_trainer(checkpoint_path=CHECKPOINT_DIR / "sc")
 
     fig = ppc_ood_data(trainer_no_sc, trainer_sc, mean=-2)
-    fig.savefig(PLOT_DIR / "05_ppc_a.pdf")
+    fig.savefig(PLOT_DIR / "03_ppc_a.pdf")
 
     fig = mean_absolute_bias_plot(trainer_no_sc, trainer_sc, mean=-2)
-    fig.savefig(PLOT_DIR / "05_ppc_b.pdf")
+    fig.savefig(PLOT_DIR / "03_ppc_b.pdf")
 
     fig = ppc_ood_data(trainer_no_sc, trainer_sc, mean=0)
-    fig.savefig(PLOT_DIR / "05_ppc_appendix_a.pdf")
+    fig.savefig(PLOT_DIR / "03_ppc_appendix_a.pdf")
 
     fig = mean_absolute_bias_plot(trainer_no_sc, trainer_sc, mean=0)
-    fig.savefig(PLOT_DIR / "05_ppc_appendix_b.pdf")
+    fig.savefig(PLOT_DIR / "03_ppc_appendix_b.pdf")
