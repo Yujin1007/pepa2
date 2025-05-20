@@ -141,6 +141,11 @@ def comparison_lines(
     colors=None,
     linestyles=None,
     offsets=None,
+    ylabel_fontsize=18,
+    xlabel_fontsize=17,
+    title_fontsize=18,
+    tick_labelsize=14,
+    linewidth=1,
 ):
     if labels is None:
         labels = [i for i in range(len(y_values))]
@@ -157,10 +162,10 @@ def comparison_lines(
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    ax.set_ylabel(ylabel, fontsize=18)
-    ax.set_xlabel("observed data location", fontsize=16)
-    ax.set_title(title, fontsize=18)
-    ax.tick_params(axis="both", labelsize=14)
+    ax.set_ylabel(ylabel, fontsize=ylabel_fontsize)
+    ax.set_xlabel("observed data location", fontsize=xlabel_fontsize)
+    ax.set_title(title, fontsize=title_fontsize)
+    ax.tick_params(axis="both", labelsize=tick_labelsize)
 
     ax.xaxis.set_major_locator(MaxNLocator(integer=True))
 
@@ -175,6 +180,7 @@ def comparison_lines(
             label=labels[i],
             linestyle=linestyles[i],
             color=colors[i],
+            linewidth=linewidth,
         )
 
     ax.axhline(0, linestyle="dotted", color="black")

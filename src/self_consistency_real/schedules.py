@@ -15,16 +15,21 @@ class ZeroOneSchedule:
         self.init_step = init_step
 
     def __call__(self, step):
-        if tf.greater(step, self.threshold_step):
+        if tf.greater(tf.cast(step, tf.float32), self.threshold_step):
             return 1.0
         else:
             return 0.0
 
 
 class LinearSchedule:
-    def __init__(self, max_steps=32 * 100.0, init_step=1):
+    def __init__(self, max_steps=256 * 100.0, init_step=256 * 10.0):
         self.init_step = tf.cast(init_step, tf.float32)
         self.max_steps = tf.cast(max_steps, tf.float32)
 
     def __call__(self, step):
-        return tf.cast(step, tf.float32) / self.max_steps
+        if tf.less(tf.cast(step, tf.float32), self.init_step):
+            return 0.0
+        else:
+            return tf.cast(step, tf.float32) - self.init_step / (
+                self.max_steps - self.init_step
+            )
