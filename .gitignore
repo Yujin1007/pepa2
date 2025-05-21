@@ -167,8 +167,11 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 
-experiments/normal_dim_2/notebooks/self-consistency-abi/
-checkpoints/
-experiments/normal_dim_2/stan/normal_dim_2
-data/
-plots/
+**/plots/**
+!**/plots/**/.gitkeep
+
+**/checkpoints/**
+!**/checkpoints/**/.gitkeep
+
+**/data/**
+!**/data/**/.gitkeep
