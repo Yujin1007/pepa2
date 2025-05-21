@@ -15,3 +15,11 @@
 ## 2. Dependencies
 
 1. Create a conda environment using the file `requirements.txt`.
+
+## Acknowledgement
+
+The files in the directory `dataset` are taken from Eurostat and provided as per their redistribution policy (https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Copyright/licence_policy).
+
+1. Eurostat. International extra-eu air passenger transport by reporting country and partner world regions and countries, doi:10.2908/avia_paexcc, 2022.
+2. Eurostat. Household debt, consolidated including Non-profit institutions serving households - % of GDP, doi:10.2908/TIPSD22, 2022.
+3. Eurostat. Real gdp per capita, doi:10.2908/SDG_08_10, 2022.
