@@ -1,4 +1,4 @@
-# Bayesian Image Denoising
+# Bayesian denoising of MNIST images
 
 ## 1. Instructions to run the experiment
 
