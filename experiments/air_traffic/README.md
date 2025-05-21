@@ -15,8 +15,9 @@
 ## 2. Dependencies
 
 1. Create a conda environment using the file `requirements.txt`.
+   
 
-## Acknowledgement
+### Acknowledgement
 
 The files in the directory `dataset` are taken from Eurostat and provided as per their redistribution policy (https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Copyright/licence_policy).
 
