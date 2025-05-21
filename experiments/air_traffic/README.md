@@ -1,4 +1,4 @@
-# Air Traffic
+# Forecasting air passenger traffic: an autoregressive model with predictors
 
 ## 1. Instructions to run the experiment
 
