@@ -100,8 +100,7 @@ class AmortizedPosteriorLikelihoodSC(AmortizedPosteriorLikelihood):
             theta = tf.stop_gradient(self.amortized_posterior.inference_net.inverse(z, conditions, training=False))
 
 
-            #theta_norm = tf.clip_by_value(theta, clip_value_min= -1.0, clip_value_max=1.0)
-            theta_norm = theta
+            theta_norm = tf.clip_by_value(theta, clip_value_min= -1.0, clip_value_max=1.0)
 
             prior_dict = {
                 "parameters": theta_norm,
@@ -129,7 +128,7 @@ class AmortizedPosteriorLikelihoodSC(AmortizedPosteriorLikelihood):
             x_repeated = tf.tile(x_reshaped, [self.n_consistency_samples, 1, 1, 1, 1])  # Repeat along batch axis
             conditions = tf.reshape(x_repeated, (self.n_consistency_samples * x.shape[0], x.shape[1], x.shape[2], 1))
             ## reshape theta to match conditions shape in the first dimension:
-            theta_norm = tf.reshape(theta_norm, (self.n_consistency_samples * x.shape[0], -1)) # (10*20, 256)
+            theta_norm = tf.reshape(theta_norm, (self.n_consistency_samples * x.shape[0], -1)) # (10*20, 784)
 
             sc_input_dict = {"parameters": theta_norm, "summary_conditions": conditions}
             log_post = self.log_posterior(sc_input_dict, to_numpy=False)
@@ -143,7 +142,6 @@ class AmortizedPosteriorLikelihoodSC(AmortizedPosteriorLikelihood):
             log_ml_var = tf.math.reduce_variance(log_ml, axis=-2)
 
             sc_loss = tf.math.reduce_mean(log_ml_var, axis=-1)
-
 
         else:
             sc_loss = tf.constant(0.0)

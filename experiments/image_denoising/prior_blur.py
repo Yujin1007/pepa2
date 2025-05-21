@@ -7,8 +7,6 @@ from scipy.ndimage import gaussian_filter
 from skimage.util import random_noise
 import matplotlib.pyplot as plt
 
-#uncomment for training -----------
-
 mnist = tf.keras.datasets.mnist
 (train_images, train_labels), (test_images, test_labels) = mnist.load_data()
 # Filter training set: keep only digits 1-9 (i.e., exclude 0)
@@ -20,23 +18,24 @@ test_mask = test_labels == 0
 test_images_filtered = test_images[test_mask]
 test_labels_filtered = test_labels[test_mask]
 
-# (num_samples, 28, 28, 1)
+def clip_255(img):
+    
+    return img.astype(np.float32)/127.5 - 1.0
+
+train_images_filtered = clip_255(train_images_filtered)
+test_images_filtered = clip_255(test_images_filtered)
 train_images_n = train_images_filtered[..., tf.newaxis]
 test_images_n = test_images_filtered[..., tf.newaxis]
 
-def grayscale_camera(
-    theta, noise="poisson", psf_width=2.5, noise_scale=0.05, noise_gain=0.02
-):
-    
-    theta_255 = np.clip(theta, 0, 255)
 
-    image1 = noise_gain * random_noise(noise_scale * theta_255, mode=noise)
-    image2 = gaussian_filter(image1, sigma=psf_width)
+def grayscale_camera(theta, psf_width=2.):
+
+    image2 = gaussian_filter(theta, sigma=psf_width)
 
     return image2
 
-train_images_m = grayscale_camera(train_images_n, noise="poisson", psf_width=0.5)
-test_images_m = grayscale_camera(test_images_n, noise="poisson", psf_width=0.5)
+train_images_m = grayscale_camera(train_images_n, psf_width=1.0)
+test_images_m = grayscale_camera(test_images_n, psf_width=1.0)
 
 forward_train = {"sim_data": train_images_m}
 
@@ -45,7 +44,6 @@ perm = np.random.default_rng(seed=42).permutation(test_images_m.shape[0])
 forward_val = {"sim_data": test_images_m[perm[:num_val]]}
 forward_test = {"sim_data": test_images_m[perm[num_val:]]}
 
-#uncomment for training -----------
 
 def configurator(f):
     out = {}
@@ -88,7 +86,7 @@ amortized_generator = bf.amortizers.AmortizedPosterior(
 
 trainer = bf.trainers.Trainer(
     amortizer=amortized_generator,
-    checkpoint_path="/work/maaymish/image_denoising/image_denoising_v5/checkpoints/gen_zero_0.5",
+    checkpoint_path="./checkpoints/gen_zero_1_v2",
     configurator=configurator,
     default_lr=1e-3,
     memory=False,

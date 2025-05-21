@@ -4,20 +4,16 @@ import tensorflow as tf
 import bayesflow as bf
 from tensorflow_probability import distributions as tfd
 from scipy.ndimage import gaussian_filter
-from skimage.util import random_noise
 import matplotlib.pyplot as plt
-from configurator_blur import grayscale_camera, configurator
+from configurator import grayscale_camera, configurator
 from networks import likelihood_net, posterior_net, summary_network_p, summary_network_l
-from plots import create_mean_std_plots_random
-from metrics import compute_mean_mse_random, compute_mean_ssim_random
-from scaling import clip_norm, clip_255
-from schedules import BatchCyclingSchedule, LinearSchedule, ConstantSchedule, ZeroOneSchedule
+
 
 # Load simulated data from the saved directory
 data_dir = "./sim_data"
 
-train_images_npz = np.load(f"{data_dir}/train_images_12k_blur.npz", allow_pickle=True)
-test_images_npz  = np.load(f"{data_dir}/test_images_1k_blur.npz", allow_pickle=True)
+train_images_npz = np.load(f"{data_dir}/train_images_12k_1.npz", allow_pickle=True)
+test_images_npz  = np.load(f"{data_dir}/test_images_1k_1.npz", allow_pickle=True)
 train_images = train_images_npz["train_images"]
 test_images  = test_images_npz["test_images"]
 
@@ -36,9 +32,14 @@ test_mask = test_labels == 0
 test_images_filtered = test_images_m[test_mask]
 test_labels_filtered = test_labels[test_mask]
 
+def clip_255(img):
+    return img.astype(np.float32)/127.5 - 1.0
+
+train_images_filtered = clip_255(train_images_filtered) # normalise to [-1, 1]
+test_images_filtered = clip_255(test_images_filtered) # normalise to [-1, 1]
+
 sc_images = train_images_filtered[..., tf.newaxis]
 sc_images_test = test_images_filtered[..., tf.newaxis]
-
 
 forward_sc_test = {"prior_draws": sc_images_test, "sim_data": sc_images_test}
 
@@ -63,33 +64,12 @@ amortizer = bf.amortizers.AmortizedPosteriorLikelihood(
 )
 trainer = bf.trainers.Trainer(
     amortizer=amortizer,
-    checkpoint_path="./checkpoints/nple_12k_b1",
+    checkpoint_path="./checkpoints/nple_1",
     configurator=configurator,
     default_lr=1e-4,
     memory=False,
     max_to_keep=1,
 )
 
+# comment out after training
 h = trainer.train_offline(forward_train, epochs=100, batch_size=32)
-
-fig1 = create_mean_std_plots_random(conf= configurator(forward_test), amortized_posterior=trainer.amortizer.amortized_posterior, 
-                                    seed=42, 
-                                    filename="m3_nple_12k_b1", n_samples=500, n_images=10)
-
-fig2 = create_mean_std_plots_random(conf= configurator(forward_sc_test), amortized_posterior=trainer.amortizer.amortized_posterior, 
-                                    seed=42, 
-                                    filename="r_m3_nple_12k_b1", n_samples=500, n_images=10)
-
-mse_real = compute_mean_mse_random(amortized_posterior=trainer.amortizer.amortized_posterior, 
-                                  conf= configurator(forward_sc_test), seed=42, n_samples=500, n_images=200)
-
-ssim_real = compute_mean_ssim_random(amortized_posterior=trainer.amortizer.amortized_posterior, 
-                                  conf= configurator(forward_sc_test), seed=42, n_samples=500, n_images=200)
-
-
-print('MMSE for real test: ', mse_real)
-print('SSIM for real test: ', ssim_real)
-
-with open("results_nple_12k_b1.txt", "w") as f:
-    f.write(f"MMSE for real test: {mse_real}\n")
-    f.write(f"SSIM for real test: {ssim_real}\n")
