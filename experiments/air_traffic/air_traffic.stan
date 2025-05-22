@@ -17,20 +17,17 @@ transformed parameters {
     sigma = exp(logsigma);
 }
 model {
-    // Priors corresponding to your simulation setup:
     b0 ~ normal(0, 0.5);
     bt ~ normal(0, 0.2);
     b1 ~ normal(0, 0.5);
     b2 ~ normal(0, 0.5);
     logsigma ~ normal(-1, 0.5);
 
-    // Likelihood: the mean is a linear function of lag_y, debt, and gdp.
     for (i in 1:N) {
          y[i] ~ normal(b0 + bt * lag_y[i] + b1 * debt[i] + b2 * gdp[i], sigma);
     }
 }
 generated quantities {
-   // Generate posterior predictive draws for each observation
    vector[N] y_pred;
    for (i in 1:N)
        y_pred[i] = normal_rng(b0 + bt * lag_y[i] + b1 * debt[i] + b2 * gdp[i], sigma);
