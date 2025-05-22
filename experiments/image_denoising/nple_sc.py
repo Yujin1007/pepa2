@@ -89,7 +89,7 @@ amortizer = AmortizedPosteriorLikelihoodSC(prior = amortized_generator,
 
 trainer = bf.trainers.Trainer(
     amortizer=amortizer,
-    checkpoint_path="./checkpoints/sc_zero_12k_b1",
+    checkpoint_path="./checkpoints/sc_12k_1_n0",
     configurator=configurator,
     default_lr=1e-4,
     memory=False,
