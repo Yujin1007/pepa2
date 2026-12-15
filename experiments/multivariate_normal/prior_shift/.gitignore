@@ -1,0 +1,3 @@
+# Raw posterior draws behind the figures (~9 MB): `plot` needs them, `run` recreates them.
+# (checkpoints/ is already ignored by the repository-wide **/checkpoints/** rule.)
+results/draws/

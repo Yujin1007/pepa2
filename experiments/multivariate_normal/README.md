@@ -11,3 +11,7 @@
 4. Run the file `run.py` within the directory `parameter_dimensionality` to  get the results with varying parameter dimensionality.
 
 5. Run the file `run.py` within the directory `summary_network` to  get the results with a summary network.
+
+------- NEW -------
+
+6. Run `uv run python -m experiments.multivariate_normal.prior_shift run` to compare NPE, NPE + SC, NEB, PEPA2 and an oracle when the target prior is shifted from the source prior (see [`prior_shift/README.md`](prior_shift/README.md)).
