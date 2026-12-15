@@ -1,0 +1,5 @@
+# large or regenerable files of this experiment (checkpoints/ is ignored by the repository's .gitignore)
+sim_data/*.npz
+outputs/eval/**/*.png
+outputs/figures/*.npz
+slurm_logs/
