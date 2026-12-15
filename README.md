@@ -13,7 +13,7 @@ Yujin Kim, Katherine Wu
  
  1. All the experiments are in the directory `experiments`:
     
-*   `multivariate_normal`: Multivariate normal model
+*   `multivariate_normal`: 10-dimensional Gaussian benchmark; PEPA2 and baselines for a prior shift from N(0, I) to N(10, I)
 *   `image_denoising`: Bayesian deblurring/denoising of MNIST images; PEPA2 and baselines for transferring from source digits 0/3/6/9 to target digit 8
 
 2. There are specific instructions within each experiment in the files `README.md` to run the experiments and to do inference.

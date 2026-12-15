@@ -1,2 +1,0 @@
-from .amortized_posterior_sc import AmortizedPosteriorSC
-from .amortized_posterior_likelihood_sc import AmortizedPosteriorLikelihoodSC

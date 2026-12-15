@@ -4,7 +4,7 @@ import tensorflow as tf
 from bayesflow.amortizers import AmortizedPosterior
 from scipy.stats import multivariate_normal
 
-from src.self_consistency_real.amortizers import (
+from .amortizers import (
     AmortizedPosteriorSC,
 )
 
