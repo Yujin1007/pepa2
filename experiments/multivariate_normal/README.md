@@ -68,7 +68,7 @@ __main__.py     command line
 checkpoints/    (git-ignored) npe/ baseline (also PEPA2's frozen q_s), one folder per method, prior_fits/
 results/
   figures/<method>.pdf    one panel per observed mean μ_obs ∈ {0, 5, 10, 15, 20, 30, 50}
-  metrics/<method>.json   held-out and per-panel errors, prior fit, figure title
+  metrics/<method>.json   held-out and per-panel errors, prior fit
   draws/<method>.npz      (git-ignored) posterior draws behind each figure
   summary.md / .json      all methods side by side
 ```

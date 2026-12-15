@@ -2,10 +2,6 @@
   "method": "Oracle-NEB + NPE + SC",
   "n_obs": 32,
   "mu_t": 10.0,
-  "figure": {
-    "title": "Oracle-NEB + NPE + SC: D$_{mix}$ with prior $\\mathcal{N}(\\hat\\eta, I)$ from oracle exact-posterior ELBO on D$_t$ (n=32), RMSE($\\hat\\eta-\\mu_t$)=0.20",
-    "subtitle": "held-out target obs (n=32, x ~ N(10, 2I)) mean RMSE: Oracle-NEB + NPE + SC 0.21, NPE only 8.27"
-  },
   "reference": "posterior under true target prior N(mu_t, I), computed per coordinate",
   "simulations": "D_mix: 819 source pairs of D_s + 205 sims from N(eta_hat, I)",
   "sc": {

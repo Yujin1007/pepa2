@@ -16,7 +16,7 @@ import tempfile
 import numpy as np
 
 from . import config, data, plotting, prior_fit
-from .config import BASELINE_LABEL, METHODS, MU_T, N_HELDOUT, N_MIX_FITTED, N_MIX_SOURCE, N_TARGET, \
+from .config import BASELINE_LABEL, METHODS, MU_T, N_MIX_FITTED, N_MIX_SOURCE, N_TARGET, \
     OBSERVED_MEANS, Paths
 from .utils import load_json, save_json
 
@@ -26,12 +26,6 @@ def _relative(path):
         return str(path.relative_to(config.ROOT))
     except ValueError:
         return str(path)
-
-
-def _heldout_line(label, method, baseline):
-    fmt = lambda m: "n/a" if m["aggregate"] is None else f"{m['aggregate']['mean_rmse']:.2f}"
-    return (f"held-out target obs (n={N_HELDOUT}, x ~ N({MU_T:g}, 2I)) mean RMSE: "
-            f"{label} {fmt(method)}, {BASELINE_LABEL} {fmt(baseline)}")
 
 
 def run(name, paths=Paths(), epochs=config.EPOCHS, max_sims=None, steps=prior_fit.STEPS, k=prior_fit.K):
@@ -46,13 +40,9 @@ def run(name, paths=Paths(), epochs=config.EPOCHS, max_sims=None, steps=prior_fi
 
     if method.approach is None:  # NPE + SC: source simulations, source prior
         fit, eta_hat = None, None
-        title = rf"{method.label}: SC on D$_t$ (n={N_TARGET}) under the source prior $\mathcal{{N}}(0, I)$"
     else:
         fit = prior_fit.fitted_prior(method.approach, paths, steps=steps, k=k, epochs=epochs, max_sims=max_sims)
         eta_hat = np.array(fit["eta_hat"])
-        title = (rf"{method.label}: D$_{{mix}}$ with prior $\mathcal{{N}}(\hat\eta, I)$ from "
-                 rf"{prior_fit.LABELS[method.approach]} on D$_t$ (n={N_TARGET}), "
-                 rf"RMSE($\hat\eta-\mu_t$)={fit['eta_hat_rmse']:.2f}")
 
     print(f"Preparing {method.label}", flush=True)
     trainer = training.method_network(paths, name, method, d_t, eta_hat, epochs, max_sims)
@@ -65,14 +55,12 @@ def run(name, paths=Paths(), epochs=config.EPOCHS, max_sims=None, steps=prior_fi
     baseline_heldout = evaluation.heldout_metrics(baseline, heldout)
     draws = [evaluation.sample(trainer, x) for x in grid]
     method_heldout = evaluation.heldout_metrics(trainer, heldout)
-    subtitle = _heldout_line(method.label, method_heldout, baseline_heldout)
 
     paths.draws.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(paths.draws_file(name), method=np.stack(draws), baseline=np.stack(baseline_draws),
                         reference=np.stack([r[0] for r in references]), grid=np.stack(grid))
     save_json(paths.metrics_file(name), dict(
         method=method.label, n_obs=N_TARGET, mu_t=MU_T,
-        figure=dict(title=title, subtitle=subtitle),
         reference="posterior under true target prior N(mu_t, I), computed per coordinate",
         simulations="D_s, N(0, I)" if fit is None else
         f"D_mix: {N_MIX_SOURCE} source pairs of D_s + {N_MIX_FITTED} sims from N(eta_hat, I)",
@@ -95,10 +83,8 @@ def run(name, paths=Paths(), epochs=config.EPOCHS, max_sims=None, steps=prior_fi
 def replot(name, paths=Paths()):
     """Redraw a method's figure from its saved draws (no TensorFlow, no checkpoint)."""
     saved = np.load(paths.draws_file(name))
-    figure = load_json(paths.metrics_file(name))["figure"]
     path = paths.figure(name)
-    plotting.plot(saved["method"], saved["reference"], saved["baseline"], METHODS[name], path,
-                  title=figure["title"], subtitle=figure["subtitle"])
+    plotting.plot(saved["method"], saved["reference"], saved["baseline"], METHODS[name], path)
     print(f"Saved {_relative(path)}", flush=True)
 
 

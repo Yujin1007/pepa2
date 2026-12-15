@@ -53,8 +53,6 @@ ESS_FALLBACK = 1.5
 LOG_EVERY = 10
 APPROACHES = {"A": "oracle (exact-posterior ELBO)", "B": "conventional NEB (prior sampling, alpha = 0)",
               "C": "PEPA2 (posterior-guided NEB, adaptive alpha)"}
-LABELS = {"A": "oracle exact-posterior ELBO", "B": r"conventional NEB ($\alpha$=0)",
-          "C": r"posterior-guided NEB ($\alpha$ adaptive)"}
 # Recorded with each fit, so a cached fit is redone if the settings change.
 SETTINGS = {"A": dict(method="neb_elbo.estimate_prior", seed=0),
             "B": dict(alpha=0.0, k=K, steps=STEPS, lr=LR, tail=TAIL),

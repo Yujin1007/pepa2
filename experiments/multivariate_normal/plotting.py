@@ -30,7 +30,7 @@ def contour_panel(ax, draws, reference, baseline, title, baseline_contour,
                     color=BASELINE_COLOR, linewidths=1.4)
 
 
-def plot(draws, references, baselines, method, path, title="", subtitle=""):
+def plot(draws, references, baselines, method, path):
     """One panel per observed mean: method draws, reference draws and NPE-only draws (N_DRAWS, DIM) each."""
     fig, axes = plt.subplots(1, len(OBSERVED_MEANS), figsize=(21, 4), squeeze=False)
     for i, (ax, observed_mean, method_draws, reference, baseline) in enumerate(
@@ -48,8 +48,6 @@ def plot(draws, references, baselines, method, path, title="", subtitle=""):
         padding = 0.2 * np.maximum(high - low, 0.1)
         ax.set_xlim(low[0] - padding[0], high[0] + padding[0])
         ax.set_ylim(low[1] - padding[1], high[1] + padding[1])
-    fig.suptitle(title + r"; reference: posterior under true target prior "
-                 rf"$\mathcal{{N}}({MU_T:g}, I)$" + (f"\n{subtitle}" if subtitle else ""), fontsize=13)
     fig.legend(handles=[Patch(color=method.color, label=method.label),
                         Patch(color=BASELINE_COLOR, label=BASELINE_LABEL),
                         Patch(color="grey", label=rf"reference ($\mu_t$={MU_T:g})")],
@@ -58,7 +56,7 @@ def plot(draws, references, baselines, method, path, title="", subtitle=""):
     ylabel = fig.supylabel("dimension 2", fontsize=13)
     ylabel.set_x(0.05)
     ylabel.set_y(0.62)
-    fig.tight_layout(rect=(0.03, 0.16, 1, 0.92 if subtitle else 0.95))
+    fig.tight_layout(rect=(0.03, 0.16, 1, 1))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)

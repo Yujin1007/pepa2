@@ -2,10 +2,6 @@
   "method": "NPE + SC",
   "n_obs": 32,
   "mu_t": 10.0,
-  "figure": {
-    "title": "NPE + SC: SC on D$_t$ (n=32) under the source prior $\\mathcal{N}(0, I)$",
-    "subtitle": "held-out target obs (n=32, x ~ N(10, 2I)) mean RMSE: NPE + SC 5.01, NPE only 8.27"
-  },
   "reference": "posterior under true target prior N(mu_t, I), computed per coordinate",
   "simulations": "D_s, N(0, I)",
   "sc": {
