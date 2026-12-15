@@ -19,7 +19,7 @@ Aayush Mishra, Daniel Habermann, Marvin Schmitt, Stefan T. Radev, Paul-Christian
 *   `multivariate_normal`: Multivariate normal model
 *   `air_traffic`: Forecasting air passenger traffic: an autoregressive model with predictors
 *   `hodgkin_huxley`: Hodgkin-Huxley model of neuron activation
-*   `image_denoising`: Bayesian denoising of MNIST images
+*   `image_denoising`: Bayesian deblurring/denoising of MNIST images; on this branch, PEPA2 (posterior estimation → prior adaptation → posterior adaptation) and baselines for transferring from source digits 0/3/6/9 to target digit 8
 
 2. There are specific instructions within each experiment in the files `README.md` to run the experiments and to do inference.
 
