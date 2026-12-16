@@ -1,0 +1,68 @@
+\begin{table}[t]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{3.5pt}
+    \caption{\textbf{Multivariate Gaussian Results, $\mu_{\mathrm{t}}=2$.} Posterior mean and SD RMSE against the exact target posterior on 32 held-out target observations, and posterior mean RMSE across the observation grid. $\mathrm{RMSE}(\widehat\eta)$ denotes the error of the estimated prior mean.}
+    \label{tab:gaussian-results-mu2}
+    \begin{tabular}{lc cc ccccccc}
+        \toprule
+        & & \multicolumn{2}{c}{Held-out target} & \multicolumn{7}{c}{Grid, $\mu_{\mathrm{obs}}$} \\
+        \cmidrule(lr){3-4}\cmidrule(lr){5-11}
+        Method & $\mathrm{RMSE}(\widehat\eta)$ & Mean & SD & $0$ & $5$ & $10$ & $15$ & $20$ & $30$ & $50$ \\
+        \midrule
+        NPE & -- & 1.15 & 0.39 & \textbf{0.96} & 2.07 & 4.22 & 6.37 & 8.40 & 12.11 & fail \\
+        NPE+SC & -- & 1.04 & \textbf{0.05} & 1.00 & 1.15 & 1.44 & 1.77 & 2.23 & \textbf{4.93} & 21.27 \\
+        NEB+NPE & 0.199 & 0.34 & 0.21 & 1.06 & 0.31 & 1.38 & 3.07 & 4.73 & 7.79 & 15.01 \\
+        NEB+NPE+SC & 0.199 & \textbf{0.25} & 0.09 & 1.02 & \textbf{0.21} & 0.36 & 1.05 & 2.27 & 5.14 & \textbf{13.68} \\
+        PEPA2 & \textbf{0.195} & 0.27 & 0.09 & 1.02 & 0.23 & \textbf{0.30} & \textbf{0.81} & \textbf{1.84} & 5.04 & 16.43 \\
+        \midrule
+        \textit{Oracle-NEB+NPE+SC} & 0.200 & 0.27 & 0.09 & 1.02 & 0.21 & 0.70 & 1.78 & 3.34 & 7.88 & 25.21 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[t]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{3.5pt}
+    \caption{\textbf{Multivariate Gaussian Results, $\mu_{\mathrm{t}}=5$.} Posterior mean and SD RMSE against the exact target posterior on 32 held-out target observations, and posterior mean RMSE across the observation grid. $\mathrm{RMSE}(\widehat\eta)$ denotes the error of the estimated prior mean.}
+    \label{tab:gaussian-results-mu5}
+    \begin{tabular}{lc cc ccccccc}
+        \toprule
+        & & \multicolumn{2}{c}{Held-out target} & \multicolumn{7}{c}{Grid, $\mu_{\mathrm{obs}}$} \\
+        \cmidrule(lr){3-4}\cmidrule(lr){5-11}
+        Method & $\mathrm{RMSE}(\widehat\eta)$ & Mean & SD & $0$ & $5$ & $10$ & $15$ & $20$ & $30$ & $50$ \\
+        \midrule
+        NPE & -- & 3.65 & 0.58 & \textbf{2.46} & 3.55 & 5.71 & 7.86 & 9.89 & 13.59 & fail \\
+        NPE+SC & -- & 2.51 & \textbf{0.03} & 2.49 & 2.49 & 2.68 & 2.73 & \textbf{2.41} & \textbf{1.42} & \textbf{8.77} \\
+        NEB+NPE & 0.199 & 0.30 & 0.15 & 2.54 & \textbf{0.23} & 0.99 & 2.50 & 4.69 & 9.82 & 22.63 \\
+        NEB+NPE+SC & 0.199 & \textbf{0.22} & 0.06 & 2.53 & \textbf{0.23} & 0.82 & 2.03 & 3.56 & 7.06 & 13.40 \\
+        PEPA2 & \textbf{0.197} & \textbf{0.22} & 0.06 & 2.53 & 0.25 & \textbf{0.75} & \textbf{1.97} & 3.64 & 7.20 & 12.70 \\
+        \midrule
+        \textit{Oracle-NEB+NPE+SC} & 0.200 & 0.22 & 0.05 & 2.52 & 0.22 & 0.74 & 1.78 & 2.98 & 5.30 & 9.09 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[t]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{3.5pt}
+    \caption{\textbf{Multivariate Gaussian Results, $\mu_{\mathrm{t}}=10$.} Posterior mean and SD RMSE against the exact target posterior on 32 held-out target observations, and posterior mean RMSE across the observation grid. $\mathrm{RMSE}(\widehat\eta)$ denotes the error of the estimated prior mean.}
+    \label{tab:gaussian-results-mu10}
+    \begin{tabular}{lc cc ccccccc}
+        \toprule
+        & & \multicolumn{2}{c}{Held-out target} & \multicolumn{7}{c}{Grid, $\mu_{\mathrm{obs}}$} \\
+        \cmidrule(lr){3-4}\cmidrule(lr){5-11}
+        Method & $\mathrm{RMSE}(\widehat\eta)$ & Mean & SD & $0$ & $5$ & $10$ & $15$ & $20$ & $30$ & $50$ \\
+        \midrule
+        NPE & -- & 8.27 & 0.66 & 4.97 & 6.04 & 8.20 & 10.34 & 12.37 & 16.06 & fail \\
+        NPE+SC & -- & 5.01 & \textbf{0.02} & \textbf{4.96} & 4.99 & 5.01 & 5.02 & 4.80 & \textbf{3.70} & \textbf{2.72} \\
+        NEB+NPE & 0.199 & 0.44 & 0.09 & 5.03 & 2.93 & 0.58 & 1.82 & 5.06 & 14.08 & 44.07 \\
+        NEB+NPE+SC & 0.199 & 0.23 & 0.03 & 4.97 & 2.07 & 0.21 & 1.46 & 3.33 & 7.77 & 19.55 \\
+        PEPA2 & \textbf{0.198} & \textbf{0.21} & \textbf{0.02} & 4.98 & \textbf{1.99} & \textbf{0.18} & \textbf{1.39} & \textbf{3.10} & 7.01 & 17.61 \\
+        \midrule
+        \textit{Oracle-NEB+NPE+SC} & 0.200 & 0.21 & 0.02 & 5.02 & 2.00 & 0.18 & 1.46 & 3.23 & 7.31 & 17.86 \\
+        \bottomrule
+    \end{tabular}
+\end{table}

@@ -77,6 +77,9 @@ python -m experiments.multivariate_normal summary
 
 # Quick end-to-end check in a temporary folder (leaves checkpoints/ and results/ alone)
 python -m experiments.multivariate_normal run --smoke-test
+
+# Appendix: Rerun everything for target prior means μ_t = 2, 5, 10 (see shift_size/README.md)
+python -m experiments.multivariate_normal.shift_size run
 ```
 
 ### Caching and retraining
@@ -99,6 +102,7 @@ results/
   draws/<name>.npz      posterior draws behind each figure (git-ignored; used by `plot`)
   summary.md, .json     all methods side by side
 checkpoints/            trained networks and prior fits (git-ignored)
+shift_size/results/tables.tex   LaTeX results table for each μ_t
 ```
 
 ## Files
@@ -117,3 +121,4 @@ checkpoints/            trained networks and prior fits (git-ignored)
 | `generative_model.py` | source prior and likelihood |
 | `evaluation.py`       | exact target posterior, posterior sampling and error metrics |
 | `plotting.py`         | contour figures (size and font settings at the top) |
+| `shift_size/`         | sweep over the size of the prior shift (`μ_t`) |

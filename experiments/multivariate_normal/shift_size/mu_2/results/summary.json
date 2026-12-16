@@ -1,0 +1,284 @@
+[
+  {
+    "label": "NPE",
+    "heldout": {
+      "mean_rmse": 1.151008764538654,
+      "sd_rmse": 0.38587921817661536
+    },
+    "grid": [
+      {
+        "mean_rmse": 0.9630833812154553,
+        "sd_rmse": 0.07351837851688958,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 2.067062477815129,
+        "sd_rmse": 0.5476563428590407,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 4.219333444221128,
+        "sd_rmse": 0.655114874285475,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 6.372231419552229,
+        "sd_rmse": 0.704558164670478,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 8.402542255107168,
+        "sd_rmse": 0.706730104372531,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 12.109848672061952,
+        "sd_rmse": 0.7070361286468173,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": null,
+        "sd_rmse": null,
+        "nonfinite_draws": 2000
+      }
+    ],
+    "eta": null
+  },
+  {
+    "label": "NPE + SC",
+    "heldout": {
+      "mean_rmse": 1.0400626911508213,
+      "sd_rmse": 0.05345643420344298
+    },
+    "grid": [
+      {
+        "mean_rmse": 0.9982814350596204,
+        "sd_rmse": 0.07817680290835104,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 1.1457000815699074,
+        "sd_rmse": 0.10276599480344953,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 1.4412902619534957,
+        "sd_rmse": 0.22303835849415296,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 1.7709582439675966,
+        "sd_rmse": 0.45492086710944774,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 2.225155923590005,
+        "sd_rmse": 0.7684035285033054,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 4.9340153384028795,
+        "sd_rmse": 1.5756780016773342,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 21.274823652138185,
+        "sd_rmse": 3.982123527815475,
+        "nonfinite_draws": 0
+      }
+    ],
+    "eta": null
+  },
+  {
+    "label": "NEB + NPE",
+    "heldout": {
+      "mean_rmse": 0.3357682652717058,
+      "sd_rmse": 0.2092802631032444
+    },
+    "grid": [
+      {
+        "mean_rmse": 1.0570683317436291,
+        "sd_rmse": 0.08433818155966462,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 0.31347887961135207,
+        "sd_rmse": 0.3833370486343764,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 1.3839362890342726,
+        "sd_rmse": 0.5554267739584314,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 3.0678833091976316,
+        "sd_rmse": 0.6083205906624207,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 4.726113601557951,
+        "sd_rmse": 0.6676707769207032,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 7.794738249079806,
+        "sd_rmse": 0.7916842367518724,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 15.008381960564769,
+        "sd_rmse": 1.979557905911641,
+        "nonfinite_draws": 0
+      }
+    ],
+    "eta": {
+      "mean": 1.9645423594880707,
+      "rmse": 0.1986197901699138
+    }
+  },
+  {
+    "label": "NEB + NPE + SC",
+    "heldout": {
+      "mean_rmse": 0.25254387480117474,
+      "sd_rmse": 0.08605169466336879
+    },
+    "grid": [
+      {
+        "mean_rmse": 1.0183725037676403,
+        "sd_rmse": 0.06890932242412422,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 0.20720789567885703,
+        "sd_rmse": 0.11176130259327687,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 0.35626793055483563,
+        "sd_rmse": 0.3404326182112873,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 1.052538363322217,
+        "sd_rmse": 0.7493154845507629,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 2.267156807485626,
+        "sd_rmse": 1.0789818224116372,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 5.136913349089593,
+        "sd_rmse": 1.399250260163824,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 13.678207097002856,
+        "sd_rmse": 3.1222189772993083,
+        "nonfinite_draws": 0
+      }
+    ],
+    "eta": {
+      "mean": 1.9645423594880707,
+      "rmse": 0.1986197901699138
+    }
+  },
+  {
+    "label": "PEPA2",
+    "heldout": {
+      "mean_rmse": 0.2665534593544572,
+      "sd_rmse": 0.08945204175803362
+    },
+    "grid": [
+      {
+        "mean_rmse": 1.0213188990776896,
+        "sd_rmse": 0.057285118044003165,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 0.22858848310476731,
+        "sd_rmse": 0.12893140224282515,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 0.30371200715693314,
+        "sd_rmse": 0.31677868966384565,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 0.8107324526128347,
+        "sd_rmse": 0.7264905736798115,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 1.8396355212775555,
+        "sd_rmse": 1.0491460950359603,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 5.041831105069866,
+        "sd_rmse": 1.4656193765887269,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 16.43370313350261,
+        "sd_rmse": 3.1780536353905733,
+        "nonfinite_draws": 0
+      }
+    ],
+    "eta": {
+      "mean": 1.9599182975743557,
+      "rmse": 0.1950667213793887
+    }
+  },
+  {
+    "label": "Oracle-NEB + NPE + SC",
+    "heldout": {
+      "mean_rmse": 0.27404725065341407,
+      "sd_rmse": 0.08809396777861775
+    },
+    "grid": [
+      {
+        "mean_rmse": 1.0241852997621779,
+        "sd_rmse": 0.06247769084255873,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 0.20560835269500688,
+        "sd_rmse": 0.10531410815684454,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 0.695537446399384,
+        "sd_rmse": 0.33840830032696845,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 1.7826854540402295,
+        "sd_rmse": 0.7220497633199071,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 3.3447936425598828,
+        "sd_rmse": 0.9795460276923007,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 7.8788928408957934,
+        "sd_rmse": 1.5171965009472523,
+        "nonfinite_draws": 0
+      },
+      {
+        "mean_rmse": 25.210877945830582,
+        "sd_rmse": 3.3711890407090213,
+        "nonfinite_draws": 0
+      }
+    ],
+    "eta": {
+      "mean": 1.9625108242034912,
+      "rmse": 0.19955554604530334
+    }
+  }
+]
