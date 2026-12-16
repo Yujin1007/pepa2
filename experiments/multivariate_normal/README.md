@@ -78,7 +78,7 @@ python -m experiments.multivariate_normal summary
 # Quick end-to-end check in a temporary folder (leaves checkpoints/ and results/ alone)
 python -m experiments.multivariate_normal run --smoke-test
 
-# Appendix: Rerun everything for target prior means μ_t = 2, 5, 10 (see shift_size/README.md)
+# Appendix: Rerun everything for target prior means μ_t = 2, 5, 10
 python -m experiments.multivariate_normal.shift_size run
 ```
 
